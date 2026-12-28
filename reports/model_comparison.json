@@ -1,0 +1,39 @@
+{
+  "best": "xgboost",
+  "candidates": {
+    "logreg": {
+      "f1": 0.7208,
+      "precision": 0.8378,
+      "recall": 0.6325,
+      "accuracy": 0.8226,
+      "roc_auc": 0.8896,
+      "pr_auc": 0.8532,
+      "false_positive_rate": 0.0695
+    },
+    "random_forest": {
+      "f1": 0.8195,
+      "precision": 0.895,
+      "recall": 0.7558,
+      "accuracy": 0.8794,
+      "roc_auc": 0.9465,
+      "pr_auc": 0.927,
+      "false_positive_rate": 0.0504
+    },
+    "xgboost": {
+      "f1": 0.8383,
+      "precision": 0.8791,
+      "recall": 0.8012,
+      "accuracy": 0.8881,
+      "roc_auc": 0.9522,
+      "pr_auc": 0.9334,
+      "false_positive_rate": 0.0625
+    }
+  },
+  "candidate_version": "1",
+  "candidate_score": 0.8383,
+  "champion_version": null,
+  "champion_score": null,
+  "metric": "f1",
+  "promoted": true,
+  "alias": "champion"
+}

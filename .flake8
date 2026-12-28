@@ -1,0 +1,7 @@
+[flake8]
+max-line-length = 100
+extend-ignore = E203, W503
+exclude = .git, .venv, __pycache__, mlruns, mlartifacts, .dvc, build
+# report.py embeds a self-contained HTML/CSS template; wrapping it would hurt readability
+per-file-ignores =
+    src/hotel_mlops/monitoring/report.py: E501

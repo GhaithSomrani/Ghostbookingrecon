@@ -1,0 +1,9 @@
+{
+  "raw_rows": 119390,
+  "clean_rows": 119208,
+  "train_rows": 62871,
+  "test_rows": 15718,
+  "production_rows": 40619,
+  "train_cancel_rate": 0.3622,
+  "production_cancel_rate": 0.3874
+}

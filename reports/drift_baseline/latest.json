@@ -1,0 +1,606 @@
+{
+  "reference_rows": 20000,
+  "current_rows": 40619,
+  "features": [
+    {
+      "feature": "previous_cancellations",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.065031,
+      "p_value": 1.0270346463528327e-49,
+      "psi": 0.157538,
+      "severity": "warning",
+      "drifted": true,
+      "reference_summary": "mean 0.1 \u00b7 median 0",
+      "current_summary": "mean 0.0 \u00b7 median 0",
+      "distribution": {
+        "labels": [
+          "0",
+          "1+"
+        ],
+        "reference": [
+          0.92815,
+          0.07185
+        ],
+        "current": [
+          0.9931805312784657,
+          0.006819468721534257
+        ]
+      }
+    },
+    {
+      "feature": "adr",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.15299,
+      "p_value": 2.406449970488532e-274,
+      "psi": 0.138559,
+      "severity": "warning",
+      "drifted": true,
+      "reference_summary": "mean 100.3 \u00b7 median 92",
+      "current_summary": "mean 114.8 \u00b7 median 107",
+      "distribution": {
+        "labels": [
+          "0\u201355",
+          "55\u201364",
+          "64\u201375",
+          "75\u201382",
+          "82\u201392",
+          "92\u2013102",
+          "102\u2013115",
+          "115\u2013131",
+          "131\u2013160",
+          "160\u2013508"
+        ],
+        "reference": [
+          0.09965,
+          0.09955,
+          0.10075,
+          0.0995,
+          0.10035,
+          0.10005,
+          0.10015,
+          0.09915,
+          0.10015,
+          0.1007
+        ],
+        "current": [
+          0.0870282380166917,
+          0.038110243974494695,
+          0.05928260173810286,
+          0.0876190945124203,
+          0.0918043280238312,
+          0.10219355474039243,
+          0.10701888278884265,
+          0.1305546665353652,
+          0.12255348482237377,
+          0.17383490484748518
+        ]
+      }
+    },
+    {
+      "feature": "country",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 1424.498487,
+      "p_value": 7.2630281290787425e-298,
+      "psi": 0.107471,
+      "severity": "warning",
+      "drifted": true,
+      "reference_summary": "PRT 46%",
+      "current_summary": "PRT 32%",
+      "distribution": {
+        "labels": [
+          "PRT",
+          "GBR",
+          "ESP",
+          "FRA",
+          "DEU",
+          "ITA",
+          "IRL",
+          "NLD",
+          "BEL",
+          "USA",
+          "BRA",
+          "CHE",
+          "Other"
+        ],
+        "reference": [
+          0.4574,
+          0.08265,
+          0.07835,
+          0.07735,
+          0.0579,
+          0.03355,
+          0.0242,
+          0.01785,
+          0.0178,
+          0.01465,
+          0.01345,
+          0.01275,
+          0.1121
+        ],
+        "current": [
+          0.31802850882591893,
+          0.12757576503606685,
+          0.06425564391048524,
+          0.09598956153524213,
+          0.07134592185922844,
+          0.03230015509983013,
+          0.034515866958812376,
+          0.0197936926069081,
+          0.024569782614047613,
+          0.02346192668455649,
+          0.024840591841256556,
+          0.018168837243654447,
+          0.1451537457839927
+        ]
+      }
+    },
+    {
+      "feature": "days_in_waiting_list",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.044376,
+      "p_value": 2.2727828154875792e-23,
+      "psi": 0.10426,
+      "severity": "warning",
+      "drifted": true,
+      "reference_summary": "mean 3.3 \u00b7 median 0",
+      "current_summary": "mean 0.2 \u00b7 median 0",
+      "distribution": {
+        "labels": [
+          "0",
+          "> 0"
+        ],
+        "reference": [
+          0.9507,
+          0.0493
+        ],
+        "current": [
+          0.9950761958689284,
+          0.004923804131071666
+        ]
+      }
+    },
+    {
+      "feature": "market_segment",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 885.386724,
+      "p_value": 5.4181835851154626e-188,
+      "psi": 0.064111,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "Online TA 45%",
+      "current_summary": "Online TA 56%",
+      "distribution": {
+        "labels": [
+          "Online TA",
+          "Offline TA/TO",
+          "Groups",
+          "Direct",
+          "Corporate",
+          "Complementary",
+          "Other"
+        ],
+        "reference": [
+          0.4548,
+          0.2244,
+          0.1608,
+          0.10995,
+          0.0427,
+          0.00555,
+          0.0018
+        ],
+        "current": [
+          0.5569068662448607,
+          0.13929441886801744,
+          0.14389817573056943,
+          0.1137891134690662,
+          0.038356434181048275,
+          0.005096137275659174,
+          0.0026588542307786995
+        ]
+      }
+    },
+    {
+      "feature": "customer_type",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 888.429017,
+      "p_value": 2.863055218932818e-192,
+      "psi": 0.063476,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "Transient 73%",
+      "current_summary": "Transient 83%",
+      "distribution": {
+        "labels": [
+          "Transient",
+          "Transient-Party",
+          "Contract",
+          "Other"
+        ],
+        "reference": [
+          0.73285,
+          0.23185,
+          0.0327,
+          0.0026
+        ],
+        "current": [
+          0.8305226618085133,
+          0.14781260001477142,
+          0.016297791673847213,
+          0.005366946502868116
+        ]
+      }
+    },
+    {
+      "feature": "total_of_special_requests",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.098177,
+      "p_value": 6.892116218432331e-113,
+      "psi": 0.053348,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "mean 0.5 \u00b7 median 0",
+      "current_summary": "mean 0.7 \u00b7 median 0",
+      "distribution": {
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3+"
+        ],
+        "reference": [
+          0.62335,
+          0.274,
+          0.0879,
+          0.01475
+        ],
+        "current": [
+          0.5251729486201039,
+          0.3133016568600901,
+          0.12693567049902754,
+          0.03458972402077845
+        ]
+      }
+    },
+    {
+      "feature": "meal",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 530.378156,
+      "p_value": 1.2442174150399968e-114,
+      "psi": 0.041342,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "BB 78%",
+      "current_summary": "BB 75%",
+      "distribution": {
+        "labels": [
+          "BB",
+          "HB",
+          "SC",
+          "FB"
+        ],
+        "reference": [
+          0.7774,
+          0.13135,
+          0.0822,
+          0.00905
+        ],
+        "current": [
+          0.7509047490090844,
+          0.11017011743272853,
+          0.136586326595928,
+          0.0023388069622590412
+        ]
+      }
+    },
+    {
+      "feature": "lead_time",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.057978,
+      "p_value": 1.3435293822799077e-39,
+      "psi": 0.02184,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "mean 95.7 \u00b7 median 69",
+      "current_summary": "mean 109.4 \u00b7 median 80",
+      "distribution": {
+        "labels": [
+          "0\u20132",
+          "2\u201310",
+          "10\u201325",
+          "25\u201344",
+          "44\u201369",
+          "69\u201399",
+          "99\u2013129",
+          "129\u2013169",
+          "169\u2013237",
+          "237\u2013709"
+        ],
+        "reference": [
+          0.0931,
+          0.1061,
+          0.09705,
+          0.10025,
+          0.1009,
+          0.10115,
+          0.1001,
+          0.0984,
+          0.10295,
+          0.1
+        ],
+        "current": [
+          0.06814544917403186,
+          0.0898594253920579,
+          0.10157807922400847,
+          0.10147960314138704,
+          0.09867303478667619,
+          0.09628498978310643,
+          0.08875156946256678,
+          0.11410916073758585,
+          0.1284374307590044,
+          0.11268125753957507
+        ]
+      }
+    },
+    {
+      "feature": "reserved_room_type",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 285.109886,
+      "p_value": 6.055382932978539e-57,
+      "psi": 0.020862,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "A 72%",
+      "current_summary": "A 68%",
+      "distribution": {
+        "labels": [
+          "A",
+          "D",
+          "E",
+          "F",
+          "G",
+          "B",
+          "C",
+          "H",
+          "Other"
+        ],
+        "reference": [
+          0.72035,
+          0.15895,
+          0.05245,
+          0.02355,
+          0.0186,
+          0.01285,
+          0.00725,
+          0.00595,
+          5e-05
+        ],
+        "current": [
+          0.6772446392082523,
+          0.1867598906915483,
+          0.06637287968684606,
+          0.027056303700238805,
+          0.020581501267879564,
+          0.004973042172382382,
+          0.011767891873261282,
+          0.005243851399591324,
+          0.0
+        ]
+      }
+    },
+    {
+      "feature": "stays_in_week_nights",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.054013,
+      "p_value": 2.018955035535251e-34,
+      "psi": 0.014514,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "mean 2.5 \u00b7 median 2",
+      "current_summary": "mean 2.6 \u00b7 median 2",
+      "distribution": {
+        "labels": [
+          "0\u20131",
+          "1\u20132",
+          "2\u20133",
+          "3\u20134",
+          "4\u20135",
+          "5\u201342"
+        ],
+        "reference": [
+          0.06405,
+          0.2658,
+          0.2856,
+          0.167,
+          0.07745,
+          0.1401
+        ],
+        "current": [
+          0.059504172924001085,
+          0.2426943056205224,
+          0.2592382875009232,
+          0.20539648932765456,
+          0.08828380807011497,
+          0.14488293655678378
+        ]
+      }
+    },
+    {
+      "feature": "deposit_type",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 88.617473,
+      "p_value": 5.714264370439209e-20,
+      "psi": 0.0063,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "No Deposit 88%",
+      "current_summary": "No Deposit 90%",
+      "distribution": {
+        "labels": [
+          "No Deposit",
+          "Non Refund",
+          "Other"
+        ],
+        "reference": [
+          0.8766,
+          0.1209,
+          0.0025
+        ],
+        "current": [
+          0.8977572072182969,
+          0.10157807922400847,
+          0.0006647135576946749
+        ]
+      }
+    },
+    {
+      "feature": "stays_in_weekend_nights",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.02789,
+      "p_value": 1.7265035279965532e-09,
+      "psi": 0.004832,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "mean 0.9 \u00b7 median 1",
+      "current_summary": "mean 1.0 \u00b7 median 1",
+      "distribution": {
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4+"
+        ],
+        "reference": [
+          0.44245,
+          0.25145,
+          0.27315,
+          0.01265,
+          0.0203
+        ],
+        "current": [
+          0.4145596888155789,
+          0.25680100445604276,
+          0.29857948250818583,
+          0.009970703365420124,
+          0.020089120854772397
+        ]
+      }
+    },
+    {
+      "feature": "hotel",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 20.857005,
+      "p_value": 4.948790126145877e-06,
+      "psi": 0.001555,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "City Hotel 66%",
+      "current_summary": "City Hotel 68%",
+      "distribution": {
+        "labels": [
+          "City Hotel",
+          "Resort Hotel"
+        ],
+        "reference": [
+          0.6571,
+          0.3429
+        ],
+        "current": [
+          0.6756936409069647,
+          0.3243063590930353
+        ]
+      }
+    },
+    {
+      "feature": "adults",
+      "kind": "numeric",
+      "test": "KS",
+      "statistic": 0.007113,
+      "p_value": 0.5041910027357115,
+      "psi": 0.001397,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "mean 1.9 \u00b7 median 2",
+      "current_summary": "mean 1.9 \u00b7 median 2",
+      "distribution": {
+        "labels": [
+          "0",
+          "1",
+          "2",
+          "3+"
+        ],
+        "reference": [
+          0.00235,
+          0.1775,
+          0.7619,
+          0.05825
+        ],
+        "current": [
+          0.0015509983012875748,
+          0.18171299145719982,
+          0.7513725104015362,
+          0.06536349983997637
+        ]
+      }
+    },
+    {
+      "feature": "distribution_channel",
+      "kind": "categorical",
+      "test": "\u03c7\u00b2",
+      "statistic": 10.360056,
+      "p_value": 0.015740894226408387,
+      "psi": 0.000869,
+      "severity": "stable",
+      "drifted": false,
+      "reference_summary": "TA/TO 83%",
+      "current_summary": "TA/TO 83%",
+      "distribution": {
+        "labels": [
+          "TA/TO",
+          "Direct",
+          "Corporate",
+          "Other"
+        ],
+        "reference": [
+          0.8251,
+          0.12805,
+          0.04575,
+          0.0011
+        ],
+        "current": [
+          0.8265097614416899,
+          0.12432605430955956,
+          0.04699771043107905,
+          0.002166473817671533
+        ]
+      }
+    }
+  ],
+  "n_drifted": 4,
+  "share_drifted": 0.25,
+  "dataset_drift": false,
+  "max_psi": 0.157538,
+  "thresholds": {
+    "share_critical": 0.3,
+    "psi_warning": 0.1,
+    "psi_critical": 0.2,
+    "ks_alpha": 0.05,
+    "chi2_alpha": 0.05
+  },
+  "batch_label": "2017 vs 2015-2016",
+  "created_at": "2026-11-24T13:50:10+00:00"
+}

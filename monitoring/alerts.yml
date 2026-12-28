@@ -1,0 +1,51 @@
+groups:
+  - name: hotel-cancellation-model
+    rules:
+      - alert: DataDriftCritical
+        expr: hotel_drift_detected == 1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Data drift above the retraining threshold
+          description: >-
+            The share of drifted features in the last batch is above the threshold.
+            The Prefect monitoring flow triggers the retraining deployment.
+
+      - alert: FeaturePsiCritical
+        expr: hotel_drift_feature_psi >= 0.2
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "PSI >= 0.2 on {{ $labels.feature }}"
+          description: "PSI is {{ printf \"%.3f\" $value }} for {{ $labels.feature }}."
+
+      - alert: HighRiskShareJump
+        # prediction drift: share of high-risk bookings in the last 10 minutes
+        expr: >
+          sum(rate(hotel_predictions_total{risk_level="high"}[10m]))
+          / clamp_min(sum(rate(hotel_predictions_total[10m])), 1e-9) > 0.6
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 60% of scored bookings are high risk
+
+      - alert: SlowPredictions
+        expr: >
+          histogram_quantile(0.95,
+            sum(rate(hotel_request_latency_seconds_bucket{endpoint="predict"}[5m])) by (le)) > 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: p95 latency of /predict above the 150 ms target
+
+      - alert: ApiDown
+        expr: up{job="hotel-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: The inference API is not answering Prometheus scrapes

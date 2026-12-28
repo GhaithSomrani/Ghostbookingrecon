@@ -1,0 +1,94 @@
+stages:
+  ingest:
+    cmd: python -m hotel_mlops.data.ingest
+    deps:
+      - src/hotel_mlops/data/ingest.py
+    params:
+      - data.url
+      - data.sha256
+    outs:
+      - data/raw/hotels.csv
+
+  prepare:
+    cmd: python -m hotel_mlops.data.prepare
+    deps:
+      - data/raw/hotels.csv
+      - src/hotel_mlops/data/prepare.py
+      - src/hotel_mlops/data/schema.py
+      - src/hotel_mlops/config.py
+    params:
+      - data.reference_end
+      - data.test_size
+      - data.random_state
+    outs:
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - data/processed/production.parquet
+    metrics:
+      - data/processed/stats.json:
+          cache: false
+
+  train:
+    cmd: python -m hotel_mlops.models.train
+    deps:
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - src/hotel_mlops/features.py
+      - src/hotel_mlops/models/train.py
+      - src/hotel_mlops/models/registry.py
+      - src/hotel_mlops/models/metrics.py
+      - src/hotel_mlops/style.py
+    params:
+      - train
+      - mlflow.model_name
+    outs:
+      - models/model.joblib
+      - models/model_meta.json:
+          cache: false
+    metrics:
+      - reports/model_comparison.json:
+          cache: false
+    plots:
+      - reports/figures/model_comparison.png:
+          cache: false
+      - reports/figures/roc_curve.png:
+          cache: false
+
+  evaluate:
+    cmd: python -m hotel_mlops.models.evaluate
+    deps:
+      - models/model.joblib
+      - data/processed/test.parquet
+      - data/processed/production.parquet
+      - src/hotel_mlops/models/evaluate.py
+      - src/hotel_mlops/style.py
+    params:
+      - train.decision_threshold
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/f1_by_month.json:
+          cache: false
+          x: month
+          y: f1
+      - reports/figures/confusion_matrix.png:
+          cache: false
+      - reports/figures/f1_by_month.png:
+          cache: false
+
+  drift_baseline:
+    # Whole 2017 period vs the reference, seasonally matched
+    cmd: python -m hotel_mlops.monitoring.check --out reports/drift_baseline --label "2017 vs 2015-2016"
+    deps:
+      - data/processed/train.parquet
+      - data/processed/production.parquet
+      - src/hotel_mlops/monitoring/drift.py
+      - src/hotel_mlops/monitoring/check.py
+      - src/hotel_mlops/monitoring/report.py
+    params:
+      - drift
+    outs:
+      - reports/drift_baseline:
+          cache: false
+          persist: false

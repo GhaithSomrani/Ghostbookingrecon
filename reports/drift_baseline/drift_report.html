@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift report · 2017 vs 2015-2016</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1d1c1a; --text-2: #5d5a54; --muted: #8f8b83;
+  --hair: #e4e1db; --surface: #f7f6f3; --paper: #fdfcfa;
+  --neutral: #b9b4aa; --accent: #1f6b66; --accent-soft: #d6e6e3;
+  --warning: #a66a12; --critical: #b2412f; --ok: #3d7a4f;
+  --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 400 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 16px 32px; border-bottom: 1px solid var(--hair); background: var(--paper); }
+.brand { font-weight: 500; }
+.brand span { color: var(--muted); font-weight: 400; }
+.top .meta { color: var(--muted); font: 400 12px/1 var(--mono); }
+main { max-width: 1120px; margin: 0 auto; padding: 32px; display: grid; gap: 24px; }
+.block { background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 24px; }
+.block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  margin-bottom: 16px; flex-wrap: wrap; }
+h1 { font-size: 32px; line-height: 40px; font-weight: 500; margin: 4px 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 16px; line-height: 24px; font-weight: 500; margin: 0; }
+.eyebrow { margin: 0; color: var(--text-2); font: 400 13px/20px var(--mono); }
+.lede { margin: 0 0 36px; color: var(--text-2); font-size: 15px; }
+.verdict.alert .lede { color: var(--critical); }
+.share { position: relative; height: 12px; border-radius: 6px; background: var(--surface);
+  border: 1px solid var(--hair); }
+.share-fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--neutral); }
+.verdict.alert .share-fill { background: var(--accent); }
+.share-tick { position: absolute; top: -8px; bottom: -8px; width: 1px; background: var(--ink); }
+.share-tick span { position: absolute; top: -20px; left: 6px; white-space: nowrap;
+  font: 400 12px/16px var(--mono); color: var(--text-2); }
+.share-scale { display: flex; justify-content: space-between; margin-top: 8px;
+  font: 400 12px/16px var(--mono); color: var(--muted); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+  margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--hair); }
+.facts dt { color: var(--muted); font-size: 12px; line-height: 16px; margin-bottom: 4px; }
+.facts dd { margin: 0; font: 500 16px/24px var(--mono); font-variant-numeric: tabular-nums; }
+.facts dd small { display: block; font: 400 12px/16px var(--sans); color: var(--text-2); }
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; font-weight: 400; color: var(--muted); font-size: 12px;
+  padding: 0 12px 8px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+thead th.num { text-align: right; }
+thead button { all: unset; cursor: pointer; border-radius: 4px; }
+thead button:hover { color: var(--ink); }
+thead button:focus-visible, .rowbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+thead button[aria-sort]::after { content: " ↓"; color: var(--ink); }
+thead button[aria-sort="ascending"]::after { content: " ↑"; }
+td { padding: 0 12px; height: 44px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+td.num { text-align: right; }
+tbody.item:hover .row { background: var(--surface); }
+tbody.item.open .row { background: var(--surface); }
+.rowbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border-radius: 4px; }
+.chev { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.5;
+  transition: transform .16s var(--ease); }
+tbody.item.open .chev { transform: rotate(90deg); }
+.fname { font: 500 13px/20px var(--mono); }
+.psi { display: flex; align-items: center; gap: 12px; }
+.psi-num { font: 400 13px/20px var(--mono); font-variant-numeric: tabular-nums; width: 44px; text-align: right; }
+.psi-track { position: relative; flex: 1; min-width: 96px; height: 6px; border-radius: 3px; background: var(--surface); }
+.psi-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--neutral); }
+.psi-fill.warning { background: var(--warning); }
+.psi-fill.critical { background: var(--critical); }
+.psi-fill.watch { background: var(--neutral); }
+.tick { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--muted); z-index: 1; }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 4px; background: var(--neutral); }
+.status.warning .dot { background: var(--warning); }
+.status.critical .dot { background: var(--critical); }
+.status.warning, .status.critical { color: var(--ink); }
+.detail td { height: auto; padding: 16px 12px 24px 44px; background: var(--surface); }
+.dist { max-width: 720px; display: grid; gap: 4px; }
+.dist-row, .dist-head { display: grid; grid-template-columns: 112px 1fr 56px 56px; gap: 12px; align-items: center; }
+.dist-head { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.dist-label { font: 400 12px/16px var(--mono); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dist-bars { display: grid; gap: 2px; }
+.bar { display: block; height: 8px; border-radius: 2px; min-width: 1px; }
+.bar.ref { background: var(--neutral); }
+.bar.cur { background: var(--accent); }
+.dist-num { font: 400 12px/16px var(--mono); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dist-num.cur { color: var(--ink); }
+.legend { display: inline-flex; align-items: center; gap: 8px; }
+.key { width: 12px; height: 8px; border-radius: 2px; display: inline-block; }
+.key.ref { background: var(--neutral); }
+.key.cur { background: var(--accent); margin-left: 8px; }
+.dist-note { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+.history { width: 100%; height: auto; display: block; }
+.history .axis { font: 400 11px var(--mono); fill: var(--muted); }
+.history .val { font: 400 11px var(--mono); fill: var(--text-2); }
+.history .base { stroke: var(--hair); }
+.history .threshold { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.method { color: var(--text-2); font-size: 13px; display: grid; gap: 8px; }
+.method p { margin: 0; max-width: 760px; }
+.method code { font-family: var(--mono); font-size: 12px; background: var(--surface);
+  padding: 2px 6px; border-radius: 4px; border: 1px solid var(--hair); }
+@media (max-width: 760px) {
+  main { padding: 16px; } .top { padding: 12px 16px; flex-direction: column; align-items: flex-start; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hide-sm { display: none; } h1 { font-size: 26px; line-height: 32px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Hotel cancellation model <span>· night audit</span></div>
+  <div class="meta">24 Nov 2026, 13:50 UTC</div>
+</header>
+<main>
+  <section class="block verdict calm">
+    <p class="eyebrow">Batch 2017 vs 2015-2016</p>
+    <h1>4 of 16 features drifted</h1>
+    <p class="lede">Below the 30% threshold. The champion model keeps serving</p>
+    <div class="share" role="img" aria-label="25% of features drifted">
+      <span class="share-fill" style="width:25.0%"></span>
+      <span class="share-tick" style="left:30.0%"><span>retrain at 30%</span></span>
+    </div>
+    <div class="share-scale"><span>0%</span><span>25% drifted</span><span>100%</span></div>
+    <dl class="facts">
+      <div><dt>Reference rows</dt><dd>20,000</dd></div>
+      <div><dt>Batch rows</dt><dd>40,619</dd></div>
+      <div><dt>Highest PSI</dt><dd>0.158<small>previous_cancellations</small></dd></div>
+      <div><dt>Thresholds</dt><dd>0.1 / 0.2<small>PSI watch / critical</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2>Features</h2>
+      <p class="muted">Select a row to compare the reference with this batch</p></div>
+    <table>
+      <thead><tr>
+        <th><button data-sort="feature">Feature</button></th>
+        <th class="hide-sm">Type</th>
+        <th>Test</th>
+        <th class="num hide-sm"><button data-sort="stat">Statistic</button></th>
+        <th class="num"><button data-sort="p">p-value</button></th>
+        <th><button data-sort="psi" aria-sort="descending">PSI</button></th>
+        <th>Status</th>
+      </tr></thead>
+      <tbody class="item" data-feature="previous_cancellations" data-psi="0.157538"
+              data-p="1.0270346463528327e-49" data-stat="0.065031" data-kind="numeric" data-order="0">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">previous_cancellations</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.065</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.158</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill warning" style="width:31.5%"></span></span></div></td>
+              <td><span class="status warning"><span class="dot"></span>Drifted</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0</span><span class='dist-bars'><span class='bar ref' style='width:93.5%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>92.8%</span><span class='dist-num cur'>99.3%</span></div><div class='dist-row'><span class='dist-label'>1+</span><span class='dist-bars'><span class='bar ref' style='width:7.2%'></span><span class='bar cur' style='width:0.7%'></span></span><span class='dist-num'>7.2%</span><span class='dist-num cur'>0.7%</span></div><p class='dist-note'>Reference mean 0.1 · median 0 &nbsp;·&nbsp; Batch mean 0.0 · median 0</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="adr" data-psi="0.138559"
+              data-p="2.406449970488532e-274" data-stat="0.15299" data-kind="numeric" data-order="1">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">adr</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.153</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.139</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill warning" style="width:27.7%"></span></span></div></td>
+              <td><span class="status warning"><span class="dot"></span>Drifted</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0–55</span><span class='dist-bars'><span class='bar ref' style='width:57.3%'></span><span class='bar cur' style='width:50.1%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>8.7%</span></div><div class='dist-row'><span class='dist-label'>55–64</span><span class='dist-bars'><span class='bar ref' style='width:57.3%'></span><span class='bar cur' style='width:21.9%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>3.8%</span></div><div class='dist-row'><span class='dist-label'>64–75</span><span class='dist-bars'><span class='bar ref' style='width:58.0%'></span><span class='bar cur' style='width:34.1%'></span></span><span class='dist-num'>10.1%</span><span class='dist-num cur'>5.9%</span></div><div class='dist-row'><span class='dist-label'>75–82</span><span class='dist-bars'><span class='bar ref' style='width:57.2%'></span><span class='bar cur' style='width:50.4%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>8.8%</span></div><div class='dist-row'><span class='dist-label'>82–92</span><span class='dist-bars'><span class='bar ref' style='width:57.7%'></span><span class='bar cur' style='width:52.8%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>9.2%</span></div><div class='dist-row'><span class='dist-label'>92–102</span><span class='dist-bars'><span class='bar ref' style='width:57.6%'></span><span class='bar cur' style='width:58.8%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>10.2%</span></div><div class='dist-row'><span class='dist-label'>102–115</span><span class='dist-bars'><span class='bar ref' style='width:57.6%'></span><span class='bar cur' style='width:61.6%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>10.7%</span></div><div class='dist-row'><span class='dist-label'>115–131</span><span class='dist-bars'><span class='bar ref' style='width:57.0%'></span><span class='bar cur' style='width:75.1%'></span></span><span class='dist-num'>9.9%</span><span class='dist-num cur'>13.1%</span></div><div class='dist-row'><span class='dist-label'>131–160</span><span class='dist-bars'><span class='bar ref' style='width:57.6%'></span><span class='bar cur' style='width:70.5%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>12.3%</span></div><div class='dist-row'><span class='dist-label'>160–508</span><span class='dist-bars'><span class='bar ref' style='width:57.9%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>10.1%</span><span class='dist-num cur'>17.4%</span></div><p class='dist-note'>Reference mean 100.3 · median 92 &nbsp;·&nbsp; Batch mean 114.8 · median 107</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="country" data-psi="0.107471"
+              data-p="7.2630281290787425e-298" data-stat="1424.498487" data-kind="categorical" data-order="2">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">country</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">1,424.5</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.107</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill warning" style="width:21.5%"></span></span></div></td>
+              <td><span class="status warning"><span class="dot"></span>Drifted</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>PRT</span><span class='dist-bars'><span class='bar ref' style='width:100.0%'></span><span class='bar cur' style='width:69.5%'></span></span><span class='dist-num'>45.7%</span><span class='dist-num cur'>31.8%</span></div><div class='dist-row'><span class='dist-label'>GBR</span><span class='dist-bars'><span class='bar ref' style='width:18.1%'></span><span class='bar cur' style='width:27.9%'></span></span><span class='dist-num'>8.3%</span><span class='dist-num cur'>12.8%</span></div><div class='dist-row'><span class='dist-label'>ESP</span><span class='dist-bars'><span class='bar ref' style='width:17.1%'></span><span class='bar cur' style='width:14.0%'></span></span><span class='dist-num'>7.8%</span><span class='dist-num cur'>6.4%</span></div><div class='dist-row'><span class='dist-label'>FRA</span><span class='dist-bars'><span class='bar ref' style='width:16.9%'></span><span class='bar cur' style='width:21.0%'></span></span><span class='dist-num'>7.7%</span><span class='dist-num cur'>9.6%</span></div><div class='dist-row'><span class='dist-label'>DEU</span><span class='dist-bars'><span class='bar ref' style='width:12.7%'></span><span class='bar cur' style='width:15.6%'></span></span><span class='dist-num'>5.8%</span><span class='dist-num cur'>7.1%</span></div><div class='dist-row'><span class='dist-label'>ITA</span><span class='dist-bars'><span class='bar ref' style='width:7.3%'></span><span class='bar cur' style='width:7.1%'></span></span><span class='dist-num'>3.4%</span><span class='dist-num cur'>3.2%</span></div><div class='dist-row'><span class='dist-label'>IRL</span><span class='dist-bars'><span class='bar ref' style='width:5.3%'></span><span class='bar cur' style='width:7.5%'></span></span><span class='dist-num'>2.4%</span><span class='dist-num cur'>3.5%</span></div><div class='dist-row'><span class='dist-label'>NLD</span><span class='dist-bars'><span class='bar ref' style='width:3.9%'></span><span class='bar cur' style='width:4.3%'></span></span><span class='dist-num'>1.8%</span><span class='dist-num cur'>2.0%</span></div><div class='dist-row'><span class='dist-label'>BEL</span><span class='dist-bars'><span class='bar ref' style='width:3.9%'></span><span class='bar cur' style='width:5.4%'></span></span><span class='dist-num'>1.8%</span><span class='dist-num cur'>2.5%</span></div><div class='dist-row'><span class='dist-label'>USA</span><span class='dist-bars'><span class='bar ref' style='width:3.2%'></span><span class='bar cur' style='width:5.1%'></span></span><span class='dist-num'>1.5%</span><span class='dist-num cur'>2.3%</span></div><div class='dist-row'><span class='dist-label'>BRA</span><span class='dist-bars'><span class='bar ref' style='width:2.9%'></span><span class='bar cur' style='width:5.4%'></span></span><span class='dist-num'>1.3%</span><span class='dist-num cur'>2.5%</span></div><div class='dist-row'><span class='dist-label'>CHE</span><span class='dist-bars'><span class='bar ref' style='width:2.8%'></span><span class='bar cur' style='width:4.0%'></span></span><span class='dist-num'>1.3%</span><span class='dist-num cur'>1.8%</span></div><div class='dist-row'><span class='dist-label'>Other</span><span class='dist-bars'><span class='bar ref' style='width:24.5%'></span><span class='bar cur' style='width:31.7%'></span></span><span class='dist-num'>11.2%</span><span class='dist-num cur'>14.5%</span></div><p class='dist-note'>Reference PRT 46% &nbsp;·&nbsp; Batch PRT 32%</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="days_in_waiting_list" data-psi="0.10426"
+              data-p="2.2727828154875792e-23" data-stat="0.044376" data-kind="numeric" data-order="3">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">days_in_waiting_list</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.044</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.104</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill warning" style="width:20.9%"></span></span></div></td>
+              <td><span class="status warning"><span class="dot"></span>Drifted</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0</span><span class='dist-bars'><span class='bar ref' style='width:95.5%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>95.1%</span><span class='dist-num cur'>99.5%</span></div><div class='dist-row'><span class='dist-label'>&gt; 0</span><span class='dist-bars'><span class='bar ref' style='width:5.0%'></span><span class='bar cur' style='width:0.5%'></span></span><span class='dist-num'>4.9%</span><span class='dist-num cur'>0.5%</span></div><p class='dist-note'>Reference mean 3.3 · median 0 &nbsp;·&nbsp; Batch mean 0.2 · median 0</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="market_segment" data-psi="0.064111"
+              data-p="5.4181835851154626e-188" data-stat="885.386724" data-kind="categorical" data-order="4">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">market_segment</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">885.4</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.064</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:12.8%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>Online TA</span><span class='dist-bars'><span class='bar ref' style='width:81.7%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>45.5%</span><span class='dist-num cur'>55.7%</span></div><div class='dist-row'><span class='dist-label'>Offline TA/TO</span><span class='dist-bars'><span class='bar ref' style='width:40.3%'></span><span class='bar cur' style='width:25.0%'></span></span><span class='dist-num'>22.4%</span><span class='dist-num cur'>13.9%</span></div><div class='dist-row'><span class='dist-label'>Groups</span><span class='dist-bars'><span class='bar ref' style='width:28.9%'></span><span class='bar cur' style='width:25.8%'></span></span><span class='dist-num'>16.1%</span><span class='dist-num cur'>14.4%</span></div><div class='dist-row'><span class='dist-label'>Direct</span><span class='dist-bars'><span class='bar ref' style='width:19.7%'></span><span class='bar cur' style='width:20.4%'></span></span><span class='dist-num'>11.0%</span><span class='dist-num cur'>11.4%</span></div><div class='dist-row'><span class='dist-label'>Corporate</span><span class='dist-bars'><span class='bar ref' style='width:7.7%'></span><span class='bar cur' style='width:6.9%'></span></span><span class='dist-num'>4.3%</span><span class='dist-num cur'>3.8%</span></div><div class='dist-row'><span class='dist-label'>Complementary</span><span class='dist-bars'><span class='bar ref' style='width:1.0%'></span><span class='bar cur' style='width:0.9%'></span></span><span class='dist-num'>0.6%</span><span class='dist-num cur'>0.5%</span></div><div class='dist-row'><span class='dist-label'>Other</span><span class='dist-bars'><span class='bar ref' style='width:0.3%'></span><span class='bar cur' style='width:0.5%'></span></span><span class='dist-num'>0.2%</span><span class='dist-num cur'>0.3%</span></div><p class='dist-note'>Reference Online TA 45% &nbsp;·&nbsp; Batch Online TA 56%</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="customer_type" data-psi="0.063476"
+              data-p="2.863055218932818e-192" data-stat="888.429017" data-kind="categorical" data-order="5">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">customer_type</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">888.4</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.063</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:12.7%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>Transient</span><span class='dist-bars'><span class='bar ref' style='width:88.2%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>73.3%</span><span class='dist-num cur'>83.1%</span></div><div class='dist-row'><span class='dist-label'>Transient-Party</span><span class='dist-bars'><span class='bar ref' style='width:27.9%'></span><span class='bar cur' style='width:17.8%'></span></span><span class='dist-num'>23.2%</span><span class='dist-num cur'>14.8%</span></div><div class='dist-row'><span class='dist-label'>Contract</span><span class='dist-bars'><span class='bar ref' style='width:3.9%'></span><span class='bar cur' style='width:2.0%'></span></span><span class='dist-num'>3.3%</span><span class='dist-num cur'>1.6%</span></div><div class='dist-row'><span class='dist-label'>Other</span><span class='dist-bars'><span class='bar ref' style='width:0.3%'></span><span class='bar cur' style='width:0.6%'></span></span><span class='dist-num'>0.3%</span><span class='dist-num cur'>0.5%</span></div><p class='dist-note'>Reference Transient 73% &nbsp;·&nbsp; Batch Transient 83%</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="total_of_special_requests" data-psi="0.053348"
+              data-p="6.892116218432331e-113" data-stat="0.098177" data-kind="numeric" data-order="6">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">total_of_special_requests</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.098</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.053</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:10.7%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0</span><span class='dist-bars'><span class='bar ref' style='width:100.0%'></span><span class='bar cur' style='width:84.3%'></span></span><span class='dist-num'>62.3%</span><span class='dist-num cur'>52.5%</span></div><div class='dist-row'><span class='dist-label'>1</span><span class='dist-bars'><span class='bar ref' style='width:44.0%'></span><span class='bar cur' style='width:50.3%'></span></span><span class='dist-num'>27.4%</span><span class='dist-num cur'>31.3%</span></div><div class='dist-row'><span class='dist-label'>2</span><span class='dist-bars'><span class='bar ref' style='width:14.1%'></span><span class='bar cur' style='width:20.4%'></span></span><span class='dist-num'>8.8%</span><span class='dist-num cur'>12.7%</span></div><div class='dist-row'><span class='dist-label'>3+</span><span class='dist-bars'><span class='bar ref' style='width:2.4%'></span><span class='bar cur' style='width:5.5%'></span></span><span class='dist-num'>1.5%</span><span class='dist-num cur'>3.5%</span></div><p class='dist-note'>Reference mean 0.5 · median 0 &nbsp;·&nbsp; Batch mean 0.7 · median 0</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="meal" data-psi="0.041342"
+              data-p="1.2442174150399968e-114" data-stat="530.378156" data-kind="categorical" data-order="7">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">meal</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">530.4</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.041</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:8.3%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>BB</span><span class='dist-bars'><span class='bar ref' style='width:100.0%'></span><span class='bar cur' style='width:96.6%'></span></span><span class='dist-num'>77.7%</span><span class='dist-num cur'>75.1%</span></div><div class='dist-row'><span class='dist-label'>HB</span><span class='dist-bars'><span class='bar ref' style='width:16.9%'></span><span class='bar cur' style='width:14.2%'></span></span><span class='dist-num'>13.1%</span><span class='dist-num cur'>11.0%</span></div><div class='dist-row'><span class='dist-label'>SC</span><span class='dist-bars'><span class='bar ref' style='width:10.6%'></span><span class='bar cur' style='width:17.6%'></span></span><span class='dist-num'>8.2%</span><span class='dist-num cur'>13.7%</span></div><div class='dist-row'><span class='dist-label'>FB</span><span class='dist-bars'><span class='bar ref' style='width:1.2%'></span><span class='bar cur' style='width:0.3%'></span></span><span class='dist-num'>0.9%</span><span class='dist-num cur'>0.2%</span></div><p class='dist-note'>Reference BB 78% &nbsp;·&nbsp; Batch BB 75%</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="lead_time" data-psi="0.02184"
+              data-p="1.3435293822799077e-39" data-stat="0.057978" data-kind="numeric" data-order="8">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">lead_time</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.058</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.022</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:4.4%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0–2</span><span class='dist-bars'><span class='bar ref' style='width:72.5%'></span><span class='bar cur' style='width:53.1%'></span></span><span class='dist-num'>9.3%</span><span class='dist-num cur'>6.8%</span></div><div class='dist-row'><span class='dist-label'>2–10</span><span class='dist-bars'><span class='bar ref' style='width:82.6%'></span><span class='bar cur' style='width:70.0%'></span></span><span class='dist-num'>10.6%</span><span class='dist-num cur'>9.0%</span></div><div class='dist-row'><span class='dist-label'>10–25</span><span class='dist-bars'><span class='bar ref' style='width:75.6%'></span><span class='bar cur' style='width:79.1%'></span></span><span class='dist-num'>9.7%</span><span class='dist-num cur'>10.2%</span></div><div class='dist-row'><span class='dist-label'>25–44</span><span class='dist-bars'><span class='bar ref' style='width:78.1%'></span><span class='bar cur' style='width:79.0%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>10.1%</span></div><div class='dist-row'><span class='dist-label'>44–69</span><span class='dist-bars'><span class='bar ref' style='width:78.6%'></span><span class='bar cur' style='width:76.8%'></span></span><span class='dist-num'>10.1%</span><span class='dist-num cur'>9.9%</span></div><div class='dist-row'><span class='dist-label'>69–99</span><span class='dist-bars'><span class='bar ref' style='width:78.8%'></span><span class='bar cur' style='width:75.0%'></span></span><span class='dist-num'>10.1%</span><span class='dist-num cur'>9.6%</span></div><div class='dist-row'><span class='dist-label'>99–129</span><span class='dist-bars'><span class='bar ref' style='width:77.9%'></span><span class='bar cur' style='width:69.1%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>8.9%</span></div><div class='dist-row'><span class='dist-label'>129–169</span><span class='dist-bars'><span class='bar ref' style='width:76.6%'></span><span class='bar cur' style='width:88.8%'></span></span><span class='dist-num'>9.8%</span><span class='dist-num cur'>11.4%</span></div><div class='dist-row'><span class='dist-label'>169–237</span><span class='dist-bars'><span class='bar ref' style='width:80.2%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>10.3%</span><span class='dist-num cur'>12.8%</span></div><div class='dist-row'><span class='dist-label'>237–709</span><span class='dist-bars'><span class='bar ref' style='width:77.9%'></span><span class='bar cur' style='width:87.7%'></span></span><span class='dist-num'>10.0%</span><span class='dist-num cur'>11.3%</span></div><p class='dist-note'>Reference mean 95.7 · median 69 &nbsp;·&nbsp; Batch mean 109.4 · median 80</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="reserved_room_type" data-psi="0.020862"
+              data-p="6.055382932978539e-57" data-stat="285.109886" data-kind="categorical" data-order="9">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">reserved_room_type</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">285.1</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.021</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:4.2%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>A</span><span class='dist-bars'><span class='bar ref' style='width:100.0%'></span><span class='bar cur' style='width:94.0%'></span></span><span class='dist-num'>72.0%</span><span class='dist-num cur'>67.7%</span></div><div class='dist-row'><span class='dist-label'>D</span><span class='dist-bars'><span class='bar ref' style='width:22.1%'></span><span class='bar cur' style='width:25.9%'></span></span><span class='dist-num'>15.9%</span><span class='dist-num cur'>18.7%</span></div><div class='dist-row'><span class='dist-label'>E</span><span class='dist-bars'><span class='bar ref' style='width:7.3%'></span><span class='bar cur' style='width:9.2%'></span></span><span class='dist-num'>5.2%</span><span class='dist-num cur'>6.6%</span></div><div class='dist-row'><span class='dist-label'>F</span><span class='dist-bars'><span class='bar ref' style='width:3.3%'></span><span class='bar cur' style='width:3.8%'></span></span><span class='dist-num'>2.4%</span><span class='dist-num cur'>2.7%</span></div><div class='dist-row'><span class='dist-label'>G</span><span class='dist-bars'><span class='bar ref' style='width:2.6%'></span><span class='bar cur' style='width:2.9%'></span></span><span class='dist-num'>1.9%</span><span class='dist-num cur'>2.1%</span></div><div class='dist-row'><span class='dist-label'>B</span><span class='dist-bars'><span class='bar ref' style='width:1.8%'></span><span class='bar cur' style='width:0.7%'></span></span><span class='dist-num'>1.3%</span><span class='dist-num cur'>0.5%</span></div><div class='dist-row'><span class='dist-label'>C</span><span class='dist-bars'><span class='bar ref' style='width:1.0%'></span><span class='bar cur' style='width:1.6%'></span></span><span class='dist-num'>0.7%</span><span class='dist-num cur'>1.2%</span></div><div class='dist-row'><span class='dist-label'>H</span><span class='dist-bars'><span class='bar ref' style='width:0.8%'></span><span class='bar cur' style='width:0.7%'></span></span><span class='dist-num'>0.6%</span><span class='dist-num cur'>0.5%</span></div><div class='dist-row'><span class='dist-label'>Other</span><span class='dist-bars'><span class='bar ref' style='width:0.0%'></span><span class='bar cur' style='width:0.0%'></span></span><span class='dist-num'>0.0%</span><span class='dist-num cur'>0.0%</span></div><p class='dist-note'>Reference A 72% &nbsp;·&nbsp; Batch A 68%</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="stays_in_week_nights" data-psi="0.014514"
+              data-p="2.018955035535251e-34" data-stat="0.054013" data-kind="numeric" data-order="10">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">stays_in_week_nights</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.054</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.015</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:2.9%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0–1</span><span class='dist-bars'><span class='bar ref' style='width:22.4%'></span><span class='bar cur' style='width:20.8%'></span></span><span class='dist-num'>6.4%</span><span class='dist-num cur'>6.0%</span></div><div class='dist-row'><span class='dist-label'>1–2</span><span class='dist-bars'><span class='bar ref' style='width:93.1%'></span><span class='bar cur' style='width:85.0%'></span></span><span class='dist-num'>26.6%</span><span class='dist-num cur'>24.3%</span></div><div class='dist-row'><span class='dist-label'>2–3</span><span class='dist-bars'><span class='bar ref' style='width:100.0%'></span><span class='bar cur' style='width:90.8%'></span></span><span class='dist-num'>28.6%</span><span class='dist-num cur'>25.9%</span></div><div class='dist-row'><span class='dist-label'>3–4</span><span class='dist-bars'><span class='bar ref' style='width:58.5%'></span><span class='bar cur' style='width:71.9%'></span></span><span class='dist-num'>16.7%</span><span class='dist-num cur'>20.5%</span></div><div class='dist-row'><span class='dist-label'>4–5</span><span class='dist-bars'><span class='bar ref' style='width:27.1%'></span><span class='bar cur' style='width:30.9%'></span></span><span class='dist-num'>7.7%</span><span class='dist-num cur'>8.8%</span></div><div class='dist-row'><span class='dist-label'>5–42</span><span class='dist-bars'><span class='bar ref' style='width:49.1%'></span><span class='bar cur' style='width:50.7%'></span></span><span class='dist-num'>14.0%</span><span class='dist-num cur'>14.5%</span></div><p class='dist-note'>Reference mean 2.5 · median 2 &nbsp;·&nbsp; Batch mean 2.6 · median 2</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="deposit_type" data-psi="0.0063"
+              data-p="5.714264370439209e-20" data-stat="88.617473" data-kind="categorical" data-order="11">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">deposit_type</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">88.6</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.006</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:1.3%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>No Deposit</span><span class='dist-bars'><span class='bar ref' style='width:97.6%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>87.7%</span><span class='dist-num cur'>89.8%</span></div><div class='dist-row'><span class='dist-label'>Non Refund</span><span class='dist-bars'><span class='bar ref' style='width:13.5%'></span><span class='bar cur' style='width:11.3%'></span></span><span class='dist-num'>12.1%</span><span class='dist-num cur'>10.2%</span></div><div class='dist-row'><span class='dist-label'>Other</span><span class='dist-bars'><span class='bar ref' style='width:0.3%'></span><span class='bar cur' style='width:0.1%'></span></span><span class='dist-num'>0.2%</span><span class='dist-num cur'>0.1%</span></div><p class='dist-note'>Reference No Deposit 88% &nbsp;·&nbsp; Batch No Deposit 90%</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="stays_in_weekend_nights" data-psi="0.004832"
+              data-p="1.7265035279965532e-09" data-stat="0.02789" data-kind="numeric" data-order="12">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">stays_in_weekend_nights</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.028</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.005</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:1.0%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0</span><span class='dist-bars'><span class='bar ref' style='width:100.0%'></span><span class='bar cur' style='width:93.7%'></span></span><span class='dist-num'>44.2%</span><span class='dist-num cur'>41.5%</span></div><div class='dist-row'><span class='dist-label'>1</span><span class='dist-bars'><span class='bar ref' style='width:56.8%'></span><span class='bar cur' style='width:58.0%'></span></span><span class='dist-num'>25.1%</span><span class='dist-num cur'>25.7%</span></div><div class='dist-row'><span class='dist-label'>2</span><span class='dist-bars'><span class='bar ref' style='width:61.7%'></span><span class='bar cur' style='width:67.5%'></span></span><span class='dist-num'>27.3%</span><span class='dist-num cur'>29.9%</span></div><div class='dist-row'><span class='dist-label'>3</span><span class='dist-bars'><span class='bar ref' style='width:2.9%'></span><span class='bar cur' style='width:2.3%'></span></span><span class='dist-num'>1.3%</span><span class='dist-num cur'>1.0%</span></div><div class='dist-row'><span class='dist-label'>4+</span><span class='dist-bars'><span class='bar ref' style='width:4.6%'></span><span class='bar cur' style='width:4.5%'></span></span><span class='dist-num'>2.0%</span><span class='dist-num cur'>2.0%</span></div><p class='dist-note'>Reference mean 0.9 · median 1 &nbsp;·&nbsp; Batch mean 1.0 · median 1</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="hotel" data-psi="0.001555"
+              data-p="4.948790126145877e-06" data-stat="20.857005" data-kind="categorical" data-order="13">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">hotel</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">20.9</td>
+              <td class="mono num">< 0.0001</td>
+              <td><div class="psi"><span class="psi-num">0.002</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:0.3%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>City Hotel</span><span class='dist-bars'><span class='bar ref' style='width:97.2%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>65.7%</span><span class='dist-num cur'>67.6%</span></div><div class='dist-row'><span class='dist-label'>Resort Hotel</span><span class='dist-bars'><span class='bar ref' style='width:50.7%'></span><span class='bar cur' style='width:48.0%'></span></span><span class='dist-num'>34.3%</span><span class='dist-num cur'>32.4%</span></div><p class='dist-note'>Reference City Hotel 66% &nbsp;·&nbsp; Batch City Hotel 68%</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="adults" data-psi="0.001397"
+              data-p="0.5041910027357115" data-stat="0.007113" data-kind="numeric" data-order="14">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">adults</span></button></td>
+              <td class="muted">Numeric</td>
+              <td class="mono">KS</td>
+              <td class="mono num">0.007</td>
+              <td class="mono num">0.5042</td>
+              <td><div class="psi"><span class="psi-num">0.001</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:0.3%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>0</span><span class='dist-bars'><span class='bar ref' style='width:0.3%'></span><span class='bar cur' style='width:0.2%'></span></span><span class='dist-num'>0.2%</span><span class='dist-num cur'>0.2%</span></div><div class='dist-row'><span class='dist-label'>1</span><span class='dist-bars'><span class='bar ref' style='width:23.3%'></span><span class='bar cur' style='width:23.8%'></span></span><span class='dist-num'>17.8%</span><span class='dist-num cur'>18.2%</span></div><div class='dist-row'><span class='dist-label'>2</span><span class='dist-bars'><span class='bar ref' style='width:100.0%'></span><span class='bar cur' style='width:98.6%'></span></span><span class='dist-num'>76.2%</span><span class='dist-num cur'>75.1%</span></div><div class='dist-row'><span class='dist-label'>3+</span><span class='dist-bars'><span class='bar ref' style='width:7.6%'></span><span class='bar cur' style='width:8.6%'></span></span><span class='dist-num'>5.8%</span><span class='dist-num cur'>6.5%</span></div><p class='dist-note'>Reference mean 1.9 · median 2 &nbsp;·&nbsp; Batch mean 1.9 · median 2</p></div></td></tr>
+          </tbody><tbody class="item" data-feature="distribution_channel" data-psi="0.000869"
+              data-p="0.015740894226408387" data-stat="10.360056" data-kind="categorical" data-order="15">
+            <tr class="row">
+              <td><button class="rowbtn" aria-expanded="false">
+                <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+                <span class="fname">distribution_channel</span></button></td>
+              <td class="muted">Categorical</td>
+              <td class="mono">χ²</td>
+              <td class="mono num">10.4</td>
+              <td class="mono num">0.0157</td>
+              <td><div class="psi"><span class="psi-num">0.001</span><span class="psi-track"><span class="tick" style="left:20.0%"></span><span class="tick" style="left:40.0%"></span><span class="psi-fill stable" style="width:0.2%"></span></span></div></td>
+              <td><span class="status stable"><span class="dot"></span>Stable</span></td>
+            </tr>
+            <tr class="detail" hidden><td colspan="7"><div class='dist'><div class='dist-head'><span></span><span class='legend'><span class='key ref'></span>Reference<span class='key cur'></span>This batch</span><span class='dist-num'>Ref</span><span class='dist-num'>Batch</span></div><div class='dist-row'><span class='dist-label'>TA/TO</span><span class='dist-bars'><span class='bar ref' style='width:99.8%'></span><span class='bar cur' style='width:100.0%'></span></span><span class='dist-num'>82.5%</span><span class='dist-num cur'>82.7%</span></div><div class='dist-row'><span class='dist-label'>Direct</span><span class='dist-bars'><span class='bar ref' style='width:15.5%'></span><span class='bar cur' style='width:15.0%'></span></span><span class='dist-num'>12.8%</span><span class='dist-num cur'>12.4%</span></div><div class='dist-row'><span class='dist-label'>Corporate</span><span class='dist-bars'><span class='bar ref' style='width:5.5%'></span><span class='bar cur' style='width:5.7%'></span></span><span class='dist-num'>4.6%</span><span class='dist-num cur'>4.7%</span></div><div class='dist-row'><span class='dist-label'>Other</span><span class='dist-bars'><span class='bar ref' style='width:0.1%'></span><span class='bar cur' style='width:0.3%'></span></span><span class='dist-num'>0.1%</span><span class='dist-num cur'>0.2%</span></div><p class='dist-note'>Reference TA/TO 83% &nbsp;·&nbsp; Batch TA/TO 83%</p></div></td></tr>
+          </tbody>
+    </table>
+  </section>
+
+  
+
+  <section class="block method">
+    <h2>Method</h2>
+    <p>Numeric features use the two-sample Kolmogorov-Smirnov test, categorical features the
+    χ² test of homogeneity (α 0.05). The size of each shift is the Population
+    Stability Index, <code>PSI = Σ (a − e) · ln(a / e)</code>, over reference quantile bins or categories.</p>
+    <p>With thousands of rows a test flags even negligible differences, so a feature counts as
+    drifted only when the test is significant and PSI ≥ 0.1. The batch is compared
+    with reference bookings from the same arrival months, so normal seasonality is not reported as drift.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const table = document.querySelector("table");
+  table.addEventListener("click", (e) => {
+    const btn = e.target.closest(".rowbtn");
+    if (!btn) return;
+    const item = btn.closest("tbody.item");
+    const open = !item.classList.contains("open");
+    item.classList.toggle("open", open);
+    item.querySelector(".detail").hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  const heads = [...table.querySelectorAll("thead button")];
+  heads.forEach((h) => h.addEventListener("click", () => {
+    const key = h.dataset.sort;
+    const asc = h.getAttribute("aria-sort") === "descending";
+    heads.forEach((o) => o.removeAttribute("aria-sort"));
+    h.setAttribute("aria-sort", asc ? "ascending" : "descending");
+    const items = [...table.querySelectorAll("tbody.item")];
+    items.sort((a, b) => {
+      const va = key === "feature" ? a.dataset.feature : parseFloat(a.dataset[key]);
+      const vb = key === "feature" ? b.dataset.feature : parseFloat(b.dataset[key]);
+      const c = va < vb ? -1 : va > vb ? 1 : 0;
+      return asc ? c : -c;
+    });
+    items.forEach((i) => table.appendChild(i));
+  }));
+})();
+</script>
+</body>
+</html>

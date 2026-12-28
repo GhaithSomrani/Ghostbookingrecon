@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Data and models are versioned by DVC, not Git
+/data/raw/
+/data/processed/*.parquet
+/data/incoming/
+/models/model.joblib
+
+# MLflow local store
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Runtime outputs of the monitoring flow
+/reports/drift/
+/reports/figures/prefect/
+/reports/figures/confusion_matrix_*.png
+
+# Local
+.env
+.DS_Store
+.idea/
+.vscode/

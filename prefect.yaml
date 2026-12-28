@@ -1,0 +1,45 @@
+# Prefect 3 deployments (declarative).
+#
+#   export HOTEL_MLOPS_ROOT=$(pwd)          # Windows PowerShell: $env:HOTEL_MLOPS_ROOT = (Get-Location)
+#   prefect server start                    # UI on http://127.0.0.1:4200
+#   prefect work-pool create hotel-pool --type process
+#   prefect deploy --all
+#   prefect worker start --pool hotel-pool
+#
+# hotel-monitoring runs every night at 02:00 (Tunis time). When drift is above the
+# threshold it starts hotel-retrain on the same work pool.
+
+name: hotel-cancel-mlops
+prefect-version: 3.9.4
+
+build: null
+push: null
+
+pull:
+  - prefect.deployments.steps.set_working_directory:
+      directory: "{{ $HOTEL_MLOPS_ROOT }}"
+
+deployments:
+  - name: hotel-retrain
+    description: Retrain candidates on reference + labelled production data; promote if better
+    entrypoint: pipelines/training_flow.py:training_flow
+    parameters:
+      reason: manual
+      include_incoming: true
+    tags: [training]
+    work_pool:
+      name: hotel-pool
+
+  - name: hotel-monitoring
+    description: Nightly drift audit of the newest production batch
+    entrypoint: pipelines/monitoring_flow.py:monitoring_flow
+    parameters:
+      trigger_mode: deployment
+      auto_retrain: true
+    tags: [monitoring]
+    schedules:
+      - cron: "0 2 * * *"
+        timezone: Africa/Tunis
+        active: true
+    work_pool:
+      name: hotel-pool

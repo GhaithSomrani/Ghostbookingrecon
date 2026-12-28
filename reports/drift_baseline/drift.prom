@@ -1,0 +1,24 @@
+# HELP hotel_drift_share Share of drifted features
+# TYPE hotel_drift_share gauge
+hotel_drift_share 0.25
+# HELP hotel_drift_detected Dataset drift detected
+# TYPE hotel_drift_detected gauge
+hotel_drift_detected 0.0
+# HELP hotel_drift_feature_psi PSI per feature
+# TYPE hotel_drift_feature_psi gauge
+hotel_drift_feature_psi{feature="previous_cancellations"} 0.157538
+hotel_drift_feature_psi{feature="adr"} 0.138559
+hotel_drift_feature_psi{feature="country"} 0.107471
+hotel_drift_feature_psi{feature="days_in_waiting_list"} 0.10426
+hotel_drift_feature_psi{feature="market_segment"} 0.064111
+hotel_drift_feature_psi{feature="customer_type"} 0.063476
+hotel_drift_feature_psi{feature="total_of_special_requests"} 0.053348
+hotel_drift_feature_psi{feature="meal"} 0.041342
+hotel_drift_feature_psi{feature="lead_time"} 0.02184
+hotel_drift_feature_psi{feature="reserved_room_type"} 0.020862
+hotel_drift_feature_psi{feature="stays_in_week_nights"} 0.014514
+hotel_drift_feature_psi{feature="deposit_type"} 0.0063
+hotel_drift_feature_psi{feature="stays_in_weekend_nights"} 0.004832
+hotel_drift_feature_psi{feature="hotel"} 0.001555
+hotel_drift_feature_psi{feature="adults"} 0.001397
+hotel_drift_feature_psi{feature="distribution_channel"} 0.000869

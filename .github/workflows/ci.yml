@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push report images to the cml-assets branch
+  pull-requests: write   # CML comment on the PR
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  quality:
+    name: Lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install
+        run: |
+          pip install -r requirements-dev.txt
+          pip install -e . --no-deps
+
+      - name: flake8
+        run: flake8 src tests pipelines scripts app
+
+      - name: black
+        run: black --check src tests pipelines scripts app
+
+      - name: pytest (coverage gate 75%)
+        run: pytest --cov --cov-report=term --cov-report=xml --cov-fail-under=75 --junitxml=pytest.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            coverage.xml
+            pytest.xml
+
+  pipeline:
+    name: DVC pipeline, CML report, Docker
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # dvc metrics diff needs the base branch
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - uses: iterative/setup-cml@v2
+
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Reproduce the DVC pipeline
+        # ingest downloads the public CSV and checks its SHA-256, so no remote credentials are needed
+        run: |
+          dvc repro
+          dvc metrics show
+
+      - name: Publish figures for the PR comment
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ASSET_DIR="pr-${{ github.event.number }}/${{ github.sha }}"
+          mkdir -p /tmp/assets && cd /tmp/assets
+          git init -q
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin cml-assets; then
+            git checkout -q -b cml-assets FETCH_HEAD
+          else
+            git checkout -q --orphan cml-assets
+          fi
+          mkdir -p "$ASSET_DIR"
+          cp "$GITHUB_WORKSPACE"/reports/figures/{model_comparison,roc_curve,confusion_matrix,f1_by_month}.png "$ASSET_DIR/"
+          git add -A
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "CML figures for ${GITHUB_SHA}"
+          git push -q origin cml-assets
+          echo "IMAGES_URL=https://github.com/${GITHUB_REPOSITORY}/blob/cml-assets/${ASSET_DIR}" >> "$GITHUB_ENV"
+
+      - name: CML report on the Pull Request
+        if: github.event_name == 'pull_request'
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch -q origin main
+          python scripts/cml_report.py --images-url "$IMAGES_URL" --base origin/main > report.md
+          cml comment create --publish=false report.md
+
+      - name: Build the inference image
+        run: docker build -t hotel-cancel-api:ci .
+
+      - name: Smoke test the container
+        run: |
+          docker run -d --name api -p 8000:8000 hotel-cancel-api:ci
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8000/health && break
+            sleep 2
+          done
+          test "$(docker exec api id -u)" != "0"   # must not run as root
+          curl -sf -X POST http://localhost:8000/predict \
+            -H "Content-Type: application/json" \
+            -d @tests/data/example_booking.json | tee prediction.json
+          python -c "import json; p = json.load(open('prediction.json')); assert 0 <= p['cancel_probability'] <= 1"
+          docker images hotel-cancel-api:ci --format "Image size: {{.Size}}"
+
+      - name: Container logs
+        if: failure()
+        run: docker logs api || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            reports/metrics.json
+            reports/model_comparison.json
+            reports/figures/*.png
+            reports/drift_baseline/

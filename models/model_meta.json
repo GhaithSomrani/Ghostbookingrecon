@@ -1,0 +1,17 @@
+{
+  "model_name": "hotel-cancel",
+  "model_type": "xgboost",
+  "registry_version": "1",
+  "run_id": "31f9122e5f484a0884890acd2339f8d2",
+  "decision_threshold": 0.5,
+  "trained_at": "2026-11-24T15:07:00+00:00",
+  "test_metrics": {
+    "f1": 0.8383,
+    "precision": 0.8791,
+    "recall": 0.8012,
+    "accuracy": 0.8881,
+    "roc_auc": 0.9522,
+    "pr_auc": 0.9334,
+    "false_positive_rate": 0.0625
+  }
+}

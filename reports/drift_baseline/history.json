@@ -1,0 +1,16 @@
+[
+  {
+    "created_at": "2026-11-24T13:50:10+00:00",
+    "batch_label": "2017 vs 2015-2016",
+    "share_drifted": 0.25,
+    "n_drifted": 4,
+    "dataset_drift": false,
+    "max_psi": 0.157538,
+    "drifted_features": [
+      "previous_cancellations",
+      "adr",
+      "country",
+      "days_in_waiting_list"
+    ]
+  }
+]

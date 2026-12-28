@@ -1,0 +1,48 @@
+data:
+  url: https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv
+  sha256: 7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06
+  raw_path: data/raw/hotels.csv
+  processed_dir: data/processed
+  # Bookings arriving up to this date are the reference period (train + test).
+  # Everything after it (2017) plays the role of production traffic.
+  reference_end: "2016-12-31"
+  test_size: 0.2
+  random_state: 42
+
+train:
+  candidates: [logreg, random_forest, xgboost]
+  selection_metric: f1
+  decision_threshold: 0.5
+  logreg:
+    C: 0.5
+    max_iter: 2000
+  random_forest:
+    n_estimators: 300
+    max_depth: 18
+    min_samples_leaf: 2
+    n_jobs: -1
+  xgboost:
+    n_estimators: 500
+    max_depth: 8
+    learning_rate: 0.06
+    subsample: 0.9
+    colsample_bytree: 0.8
+    n_jobs: -1
+
+mlflow:
+  experiment: hotel-cancellation
+  model_name: hotel-cancel
+  # Retrained candidate must be at least this close to the champion's F1 to replace it
+  promotion_tolerance: 0.0
+
+drift:
+  ks_alpha: 0.05
+  chi2_alpha: 0.05
+  psi_bins: 10
+  psi_warning: 0.1
+  psi_critical: 0.2
+  # Retraining starts when this share of monitored features has drifted
+  share_critical: 0.3
+  # seasonal: compare a batch with the same arrival months of the reference period
+  reference_mode: seasonal
+  reference_sample: 20000
