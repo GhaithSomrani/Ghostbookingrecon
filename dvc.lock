@@ -1,0 +1,222 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m hotel_mlops.data.ingest
+    deps:
+    - path: src/hotel_mlops/data/ingest.py
+      hash: md5
+      md5: 94cfe66e8ea16d5a3a10cac65e741ee9
+      size: 2108
+    params:
+      params.yaml:
+        data.sha256: 
+          7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06
+        data.url: 
+          https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv
+    outs:
+    - path: data/raw/hotels.csv
+      hash: md5
+      md5: 5bf588c5a949443e021fb7c847d31b27
+      size: 16855599
+  prepare:
+    cmd: python -m hotel_mlops.data.prepare
+    deps:
+    - path: data/raw/hotels.csv
+      hash: md5
+      md5: 5bf588c5a949443e021fb7c847d31b27
+      size: 16855599
+    - path: src/hotel_mlops/config.py
+      hash: md5
+      md5: 9f32dd38d5debb435b135c6f287ae859
+      size: 3167
+    - path: src/hotel_mlops/data/prepare.py
+      hash: md5
+      md5: f358c4719c5849b8729f890020de1c93
+      size: 4399
+    - path: src/hotel_mlops/data/schema.py
+      hash: md5
+      md5: 7b30a601284277923159ceb441dd4d54
+      size: 2079
+    params:
+      params.yaml:
+        data.random_state: 42
+        data.reference_end: '2016-12-31'
+        data.test_size: 0.2
+    outs:
+    - path: data/processed/production.parquet
+      hash: md5
+      md5: 5ce85adeb022b1a2463a5df04630aecf
+      size: 371419
+    - path: data/processed/stats.json
+      hash: md5
+      md5: 2605a46c6a2bb69fff2ce87927257aff
+      size: 196
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 3df42444bd08ccfc2e303e740c15c33f
+      size: 233831
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 91128230d0459e4d35dd3b4fe8f16591
+      size: 846064
+  train:
+    cmd: python -m hotel_mlops.models.train
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 3df42444bd08ccfc2e303e740c15c33f
+      size: 233831
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 91128230d0459e4d35dd3b4fe8f16591
+      size: 846064
+    - path: src/hotel_mlops/features.py
+      hash: md5
+      md5: 930d2a674c2dd6f008fccaaeaa59c486
+      size: 3410
+    - path: src/hotel_mlops/models/metrics.py
+      hash: md5
+      md5: 5473dc5bc2066750a98994131ad6a524
+      size: 4593
+    - path: src/hotel_mlops/models/registry.py
+      hash: md5
+      md5: 265a97d3ec7492f19fba402bbbef310c
+      size: 3646
+    - path: src/hotel_mlops/models/train.py
+      hash: md5
+      md5: d2ce087753575770cbbe54976f408008
+      size: 8255
+    - path: src/hotel_mlops/style.py
+      hash: md5
+      md5: c027de718f611524094c48e64816e17d
+      size: 1594
+    params:
+      params.yaml:
+        mlflow.model_name: hotel-cancel
+        train:
+          candidates:
+          - logreg
+          - random_forest
+          - xgboost
+          selection_metric: f1
+          decision_threshold: 0.5
+          logreg:
+            C: 0.5
+            max_iter: 2000
+          random_forest:
+            n_estimators: 300
+            max_depth: 18
+            min_samples_leaf: 2
+            n_jobs: -1
+          xgboost:
+            n_estimators: 500
+            max_depth: 8
+            learning_rate: 0.06
+            subsample: 0.9
+            colsample_bytree: 0.8
+            n_jobs: -1
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 0f924d9fc8328af98e9b3c3685e07f2a
+      size: 3200805
+    - path: models/model_meta.json
+      hash: md5
+      md5: 08c857098dc5e1b4dfb91b72939998a3
+      size: 419
+    - path: reports/figures/model_comparison.png
+      hash: md5
+      md5: 00fc39e0d5c2a5bd4c12b96fc890bfe0
+      size: 33415
+    - path: reports/figures/roc_curve.png
+      hash: md5
+      md5: a7af1140226a0cb6e7741e51a214192e
+      size: 50038
+    - path: reports/model_comparison.json
+      hash: md5
+      md5: d158712fe8f308a61beee74ebf2ebad3
+      size: 876
+  evaluate:
+    cmd: python -m hotel_mlops.models.evaluate
+    deps:
+    - path: data/processed/production.parquet
+      hash: md5
+      md5: 5ce85adeb022b1a2463a5df04630aecf
+      size: 371419
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 3df42444bd08ccfc2e303e740c15c33f
+      size: 233831
+    - path: models/model.joblib
+      hash: md5
+      md5: 0f924d9fc8328af98e9b3c3685e07f2a
+      size: 3200805
+    - path: src/hotel_mlops/models/evaluate.py
+      hash: md5
+      md5: ab42a3ac52c9cf6b0c63fad567c7a1a2
+      size: 4812
+    - path: src/hotel_mlops/style.py
+      hash: md5
+      md5: c027de718f611524094c48e64816e17d
+      size: 1594
+    params:
+      params.yaml:
+        train.decision_threshold: 0.5
+    outs:
+    - path: reports/f1_by_month.json
+      hash: md5
+      md5: 52f18d86d6ea7164941aaf62be793cc8
+      size: 779
+    - path: reports/figures/confusion_matrix.png
+      hash: md5
+      md5: 875f2cca9b0df4202d99f61b3308a4ff
+      size: 26321
+    - path: reports/figures/f1_by_month.png
+      hash: md5
+      md5: 16d55ea7d69181405d65f68fef4b0fd6
+      size: 34713
+    - path: reports/metrics.json
+      hash: md5
+      md5: da6a7bc6c0e8485c57ff359cea7556c5
+      size: 460
+  drift_baseline:
+    cmd: python -m hotel_mlops.monitoring.check --out reports/drift_baseline 
+      --label "2017 vs 2015-2016"
+    deps:
+    - path: data/processed/production.parquet
+      hash: md5
+      md5: 5ce85adeb022b1a2463a5df04630aecf
+      size: 371419
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 91128230d0459e4d35dd3b4fe8f16591
+      size: 846064
+    - path: src/hotel_mlops/monitoring/check.py
+      hash: md5
+      md5: 96058c97127fea34fcf68ec14bdb400d
+      size: 2582
+    - path: src/hotel_mlops/monitoring/drift.py
+      hash: md5
+      md5: 319ca3cced3f145cd337c9ed74404cbc
+      size: 10769
+    - path: src/hotel_mlops/monitoring/report.py
+      hash: md5
+      md5: 23977f615a86ab89e266140f436d4f5d
+      size: 19206
+    params:
+      params.yaml:
+        drift:
+          ks_alpha: 0.05
+          chi2_alpha: 0.05
+          psi_bins: 10
+          psi_warning: 0.1
+          psi_critical: 0.2
+          share_critical: 0.3
+          reference_mode: seasonal
+          reference_sample: 20000
+    outs:
+    - path: reports/drift_baseline
+      hash: md5
+      md5: 8bc42da889ed20d87ecf6d0ffaf99f6f.dir
+      size: 72606
+      nfiles: 4
