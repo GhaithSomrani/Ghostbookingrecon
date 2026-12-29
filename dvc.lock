@@ -1,14 +1,14 @@
 schema: '2.0'
 stages:
   ingest:
-    cmd: python -m hotel_mlops.data.ingest
+    cmd: python -m src.data.ingest
     deps:
-    - path: src/hotel_mlops/data/ingest.py
+    - path: src/data/ingest.py
       hash: md5
-      md5: 94cfe66e8ea16d5a3a10cac65e741ee9
-      size: 2108
+      md5: eab35d3c207a1cc61699a6b80315f728
+      size: 2165
     params:
-      params.yaml:
+      configs/config.yaml:
         data.sha256: 
           7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06
         data.url: 
@@ -19,26 +19,26 @@ stages:
       md5: 5bf588c5a949443e021fb7c847d31b27
       size: 16855599
   prepare:
-    cmd: python -m hotel_mlops.data.prepare
+    cmd: python -m src.data.prepare
     deps:
     - path: data/raw/hotels.csv
       hash: md5
       md5: 5bf588c5a949443e021fb7c847d31b27
       size: 16855599
-    - path: src/hotel_mlops/config.py
+    - path: src/config.py
       hash: md5
-      md5: 9f32dd38d5debb435b135c6f287ae859
-      size: 3167
-    - path: src/hotel_mlops/data/prepare.py
+      md5: d9a99de27c461e734563347ac637c489
+      size: 3302
+    - path: src/data/prepare.py
       hash: md5
-      md5: f358c4719c5849b8729f890020de1c93
-      size: 4399
-    - path: src/hotel_mlops/data/schema.py
+      md5: f7d509fc6e1dec9a95a91900bedd5f3b
+      size: 4500
+    - path: src/data/schema.py
       hash: md5
-      md5: 7b30a601284277923159ceb441dd4d54
-      size: 2079
+      md5: af9a59cf2df93d9f24ea19b8e6c1c3c0
+      size: 2132
     params:
-      params.yaml:
+      configs/config.yaml:
         data.random_state: 42
         data.reference_end: '2016-12-31'
         data.test_size: 0.2
@@ -60,7 +60,7 @@ stages:
       md5: 91128230d0459e4d35dd3b4fe8f16591
       size: 846064
   train:
-    cmd: python -m hotel_mlops.models.train
+    cmd: python -m src.models.train
     deps:
     - path: data/processed/test.parquet
       hash: md5
@@ -70,28 +70,32 @@ stages:
       hash: md5
       md5: 91128230d0459e4d35dd3b4fe8f16591
       size: 846064
-    - path: src/hotel_mlops/features.py
+    - path: src/features/engineering.py
       hash: md5
-      md5: 930d2a674c2dd6f008fccaaeaa59c486
-      size: 3410
-    - path: src/hotel_mlops/models/metrics.py
+      md5: 4886fa5824afdcbd83638b2bdd0c93b0
+      size: 1004
+    - path: src/features/pipeline.py
       hash: md5
-      md5: 5473dc5bc2066750a98994131ad6a524
-      size: 4593
-    - path: src/hotel_mlops/models/registry.py
+      md5: 8591b56fedf49f65ff92dae67d20226a
+      size: 2626
+    - path: src/models/metrics.py
       hash: md5
-      md5: 265a97d3ec7492f19fba402bbbef310c
-      size: 3646
-    - path: src/hotel_mlops/models/train.py
+      md5: 0dd8f3164a2b0d804b4edb3575c96b3e
+      size: 4706
+    - path: src/models/registry.py
       hash: md5
-      md5: d2ce087753575770cbbe54976f408008
-      size: 8255
-    - path: src/hotel_mlops/style.py
+      md5: ea7f81d1090b91eb4f7c8d1c0a5dccb1
+      size: 3738
+    - path: src/models/train.py
       hash: md5
-      md5: c027de718f611524094c48e64816e17d
-      size: 1594
+      md5: bc23fff2445b3fa61fca9cc9aa1b3818
+      size: 8519
+    - path: src/style.py
+      hash: md5
+      md5: 2b7afe77cf67cded29a092a654e1e47f
+      size: 1648
     params:
-      params.yaml:
+      configs/config.yaml:
         mlflow.model_name: hotel-cancel
         train:
           candidates:
@@ -118,26 +122,26 @@ stages:
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: 0f924d9fc8328af98e9b3c3685e07f2a
-      size: 3200805
+      md5: 05eeda2cd6847d54399c129f34bdba65
+      size: 3224614
     - path: models/model_meta.json
       hash: md5
-      md5: 08c857098dc5e1b4dfb91b72939998a3
-      size: 419
+      md5: 515e374ebbb680d238b20680f58aaf2d
+      size: 418
     - path: reports/figures/model_comparison.png
       hash: md5
-      md5: 00fc39e0d5c2a5bd4c12b96fc890bfe0
-      size: 33415
+      md5: 650b9d29937dc8f3dbaeece193d45239
+      size: 33714
     - path: reports/figures/roc_curve.png
       hash: md5
-      md5: a7af1140226a0cb6e7741e51a214192e
-      size: 50038
+      md5: 60a0a79e50048450b506d8745d4717de
+      size: 50150
     - path: reports/model_comparison.json
       hash: md5
-      md5: d158712fe8f308a61beee74ebf2ebad3
+      md5: f408626d1936268f7a2ae4edbdb69a08
       size: 876
   evaluate:
-    cmd: python -m hotel_mlops.models.evaluate
+    cmd: python -m src.models.evaluate
     deps:
     - path: data/processed/production.parquet
       hash: md5
@@ -149,39 +153,39 @@ stages:
       size: 233831
     - path: models/model.joblib
       hash: md5
-      md5: 0f924d9fc8328af98e9b3c3685e07f2a
-      size: 3200805
-    - path: src/hotel_mlops/models/evaluate.py
+      md5: 05eeda2cd6847d54399c129f34bdba65
+      size: 3224614
+    - path: src/models/evaluate.py
       hash: md5
-      md5: ab42a3ac52c9cf6b0c63fad567c7a1a2
-      size: 4812
-    - path: src/hotel_mlops/style.py
+      md5: e83f501cc81e233b6a1e3c45e63ba6bb
+      size: 4924
+    - path: src/style.py
       hash: md5
-      md5: c027de718f611524094c48e64816e17d
-      size: 1594
+      md5: 2b7afe77cf67cded29a092a654e1e47f
+      size: 1648
     params:
-      params.yaml:
+      configs/config.yaml:
         train.decision_threshold: 0.5
     outs:
     - path: reports/f1_by_month.json
       hash: md5
-      md5: 52f18d86d6ea7164941aaf62be793cc8
-      size: 779
+      md5: d7b24a4d9d4bad017c81798b657d9846
+      size: 775
     - path: reports/figures/confusion_matrix.png
       hash: md5
-      md5: 875f2cca9b0df4202d99f61b3308a4ff
-      size: 26321
+      md5: c4c3bb36e3ea178e936c9703438e0dfc
+      size: 26564
     - path: reports/figures/f1_by_month.png
       hash: md5
-      md5: 16d55ea7d69181405d65f68fef4b0fd6
-      size: 34713
+      md5: e0b69f64ccfe1ff80c6c9cba9692a558
+      size: 35239
     - path: reports/metrics.json
       hash: md5
-      md5: da6a7bc6c0e8485c57ff359cea7556c5
-      size: 460
+      md5: 098550101c887a78a5348a1cf76a21a8
+      size: 459
   drift_baseline:
-    cmd: python -m hotel_mlops.monitoring.check --out reports/drift_baseline 
-      --label "2017 vs 2015-2016"
+    cmd: python -m src.monitoring.check --out reports/drift_baseline --label 
+      "2017 vs 2015-2016"
     deps:
     - path: data/processed/production.parquet
       hash: md5
@@ -191,20 +195,20 @@ stages:
       hash: md5
       md5: 91128230d0459e4d35dd3b4fe8f16591
       size: 846064
-    - path: src/hotel_mlops/monitoring/check.py
+    - path: src/monitoring/check.py
       hash: md5
-      md5: 96058c97127fea34fcf68ec14bdb400d
-      size: 2582
-    - path: src/hotel_mlops/monitoring/drift.py
+      md5: f5e5a40a5ab509a1f69e633ba8114599
+      size: 2615
+    - path: src/monitoring/drift.py
       hash: md5
-      md5: 319ca3cced3f145cd337c9ed74404cbc
-      size: 10769
-    - path: src/hotel_mlops/monitoring/report.py
+      md5: bc72fa2e21a4effd0026c427eab23bb5
+      size: 11066
+    - path: src/monitoring/report.py
       hash: md5
-      md5: 23977f615a86ab89e266140f436d4f5d
-      size: 19206
+      md5: eae653801fcd13994afcd93bacc88250
+      size: 19573
     params:
-      params.yaml:
+      configs/config.yaml:
         drift:
           ks_alpha: 0.05
           chi2_alpha: 0.05
@@ -217,6 +221,6 @@ stages:
     outs:
     - path: reports/drift_baseline
       hash: md5
-      md5: 8bc42da889ed20d87ecf6d0ffaf99f6f.dir
-      size: 72606
+      md5: b29b4d8b74e78d694e9d7a237b774820.dir
+      size: 73646
       nfiles: 4

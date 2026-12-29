@@ -18,7 +18,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from hotel_mlops.features import to_model_input
+from src.features.engineering import to_model_input
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ def _from_registry(name: str, alias: str) -> LoadedModel | None:
     from mlflow import MlflowClient
     from mlflow.exceptions import MlflowException
 
-    from hotel_mlops.config import tracking_uri
+    from src.config import tracking_uri
 
     mlflow.set_tracking_uri(tracking_uri())
     try:

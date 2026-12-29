@@ -20,10 +20,11 @@ import mlflow
 import pandas as pd
 from mlflow.models import infer_signature
 
-from hotel_mlops.config import NUMERIC_INPUTS, TARGET, load_params, path, tracking_uri
-from hotel_mlops.features import build_pipeline, to_model_input
-from hotel_mlops.models import registry
-from hotel_mlops.models.metrics import (
+from src.config import NUMERIC_INPUTS, TARGET, load_params, path, tracking_uri
+from src.features.engineering import to_model_input
+from src.features.pipeline import build_pipeline
+from src.models import registry
+from src.models.metrics import (
     classification_metrics,
     plot_confusion_matrix,
     plot_model_comparison,
@@ -141,7 +142,7 @@ def train_all(
     tags: dict[str, str] | None = None,
     figures_dir: Path | None = None,
 ) -> list[CandidateResult]:
-    """Train every candidate listed in ``params.yaml``."""
+    """Train every candidate listed in ``configs/config.yaml``."""
     return [
         train_candidate(
             name,

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import requests
 
-from hotel_mlops.config import load_params, path
+from src.config import load_params, path
 
 log = logging.getLogger(__name__)
 

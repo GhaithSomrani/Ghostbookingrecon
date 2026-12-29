@@ -6,8 +6,8 @@ import pandas as pd
 import pytest
 from prefect.testing.utilities import prefect_test_harness
 
-from hotel_mlops import config
-from hotel_mlops.monitoring import simulate
+from src import config
+from src.monitoring import simulate
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -23,7 +23,7 @@ def _batch(project, scenario: str) -> str:
 
 
 def test_training_flow_without_incoming_data(trained_project):
-    from hotel_mlops.flows.training import training_flow
+    from src.flows.training import training_flow
 
     decision = training_flow(reason="test", include_incoming=False, candidates=["logreg"])
     assert decision["candidate_version"] == "2"
@@ -31,7 +31,7 @@ def test_training_flow_without_incoming_data(trained_project):
 
 
 def test_monitoring_calm_batch_does_not_retrain(trained_project):
-    from hotel_mlops.flows.monitoring import monitoring_flow
+    from src.flows.monitoring import monitoring_flow
 
     path = _batch(trained_project, "none")
     summary = monitoring_flow(batch_path=path, trigger_mode="subflow")
@@ -40,8 +40,8 @@ def test_monitoring_calm_batch_does_not_retrain(trained_project):
 
 
 def test_monitoring_drift_triggers_retraining(trained_project, monkeypatch):
-    from hotel_mlops.flows import training
-    from hotel_mlops.flows.monitoring import monitoring_flow
+    from src.flows import training
+    from src.flows.monitoring import monitoring_flow
 
     # keep the retraining fast: one candidate only
     params = config.load_params()
@@ -58,7 +58,7 @@ def test_monitoring_drift_triggers_retraining(trained_project, monkeypatch):
 
 
 def test_monitoring_without_batches_fails(trained_project):
-    from hotel_mlops.flows.monitoring import monitoring_flow
+    from src.flows.monitoring import monitoring_flow
 
     with pytest.raises(FileNotFoundError):
         monitoring_flow(trigger_mode="subflow")

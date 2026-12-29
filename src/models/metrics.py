@@ -17,7 +17,7 @@ from sklearn.metrics import (
     roc_curve,
 )
 
-from hotel_mlops import style
+from src import style
 
 
 def classification_metrics(

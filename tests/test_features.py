@@ -5,9 +5,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from hotel_mlops.config import MODEL_INPUTS, TARGET
-from hotel_mlops.data.prepare import clean
-from hotel_mlops.features import add_features, build_estimator, build_pipeline, to_model_input
+from src.config import MODEL_INPUTS, TARGET
+from src.data.prepare import clean
+from src.features.engineering import add_features, to_model_input
+from src.features.pipeline import build_estimator, build_pipeline
 
 
 def test_add_features_values(raw_df):

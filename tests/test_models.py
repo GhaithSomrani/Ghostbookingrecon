@@ -11,11 +11,11 @@ from mlflow import MlflowClient
 from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
 
-from hotel_mlops import config
-from hotel_mlops.config import TARGET
-from hotel_mlops.models import evaluate, registry
-from hotel_mlops.models.metrics import classification_metrics
-from hotel_mlops.models.train import CandidateResult, select_best
+from src import config
+from src.config import TARGET
+from src.models import evaluate, registry
+from src.models.metrics import classification_metrics
+from src.models.train import CandidateResult, select_best
 
 
 def test_classification_metrics_perfect_and_threshold():
@@ -61,7 +61,7 @@ def test_champion_reloads_from_registry(trained_project):
     mlflow.set_tracking_uri(config.tracking_uri())
     model = registry.load_by_alias("test-model", "champion")
     test = pd.read_parquet(trained_project / "data" / "processed" / "test.parquet")
-    from hotel_mlops.features import to_model_input
+    from src.features.engineering import to_model_input
 
     assert model.predict_proba(to_model_input(test)).shape[0] == len(test)
     assert registry.load_by_alias("test-model", "challenger") is None
@@ -71,7 +71,7 @@ def test_worse_candidate_becomes_challenger(trained_project):
     mlflow.set_tracking_uri(config.tracking_uri())
     test = pd.read_parquet(trained_project / "data" / "processed" / "test.parquet")
     dumb = Pipeline([("model", DummyClassifier(strategy="prior"))])
-    from hotel_mlops.features import to_model_input
+    from src.features.engineering import to_model_input
 
     dumb.fit(to_model_input(test), test[TARGET])
     with mlflow.start_run():
@@ -87,7 +87,7 @@ def test_worse_candidate_becomes_challenger(trained_project):
 
 def test_better_candidate_replaces_champion_and_keeps_previous(trained_project):
     mlflow.set_tracking_uri(config.tracking_uri())
-    from hotel_mlops.models import train
+    from src.models import train
 
     train.run(config.load_params())  # same data -> same score -> promoted (tolerance 0)
     assert registry.alias_version("test-model", "champion") == "2"

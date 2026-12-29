@@ -7,9 +7,9 @@ import hashlib
 import pandas as pd
 import pytest
 
-from hotel_mlops.config import LEAKY_COLUMNS, TARGET
-from hotel_mlops.data import ingest, prepare
-from hotel_mlops.data.schema import SchemaError, validate_prepared, validate_raw
+from src.config import LEAKY_COLUMNS, TARGET
+from src.data import ingest, prepare
+from src.data.schema import SchemaError, validate_prepared, validate_raw
 
 
 class FakeResponse:

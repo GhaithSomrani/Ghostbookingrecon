@@ -5,9 +5,9 @@ extra shift injected on top of the natural drift, and can send it to the API.
 
 Examples::
 
-    python -m hotel_mlops.monitoring.simulate --month 2017-03
-    python -m hotel_mlops.monitoring.simulate --month 2017-07 --scenario crisis
-    python -m hotel_mlops.monitoring.simulate --month 2017-05 --send-to-api http://localhost:8000
+    python -m src.monitoring.simulate --month 2017-03
+    python -m src.monitoring.simulate --month 2017-07 --scenario crisis
+    python -m src.monitoring.simulate --month 2017-05 --send-to-api http://localhost:8000
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from hotel_mlops.config import MODEL_INPUTS, load_params, path
+from src.config import MODEL_INPUTS, load_params, path
 
 log = logging.getLogger(__name__)
 

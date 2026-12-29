@@ -1,6 +1,6 @@
-"""Prefect entrypoint for the training / retraining flow (logic in hotel_mlops.flows)."""
+"""Prefect entrypoint for the training / retraining flow (logic in src.flows)."""
 
-from hotel_mlops.flows.training import training_flow
+from src.flows.training import training_flow
 
 __all__ = ["training_flow"]
 

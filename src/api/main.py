@@ -8,7 +8,7 @@ Endpoints:
 * ``POST /reload``         hot-swap to the latest champion (zero downtime)
 * ``GET  /metrics``        Prometheus: traffic, latency, scores, shadow, drift
 
-Run: ``uvicorn hotel_mlops.api.main:app --port 8000`` (Swagger UI at ``/docs``).
+Run: ``uvicorn src.api.main:app --port 8000`` (Swagger UI at ``/docs``).
 """
 
 from __future__ import annotations
@@ -30,10 +30,10 @@ from prometheus_client import (
     generate_latest,
 )
 
-from hotel_mlops import __version__
-from hotel_mlops.api.model_store import LoadedModel, ModelStore
-from hotel_mlops.api.schemas import BatchRequest, BatchResponse, Booking, Health, Prediction
-from hotel_mlops.monitoring.exporter import DriftCollector
+from src import __version__
+from src.api.model_store import LoadedModel, ModelStore
+from src.api.schemas import BatchRequest, BatchResponse, Booking, Health, Prediction
+from src.monitoring.exporter import DriftCollector
 
 log = logging.getLogger(__name__)
 

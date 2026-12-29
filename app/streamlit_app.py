@@ -179,7 +179,7 @@ with drift_tab:
     if not latest.exists():
         st.markdown(
             "<div class='card'><div class='label'>No drift audit yet. Run the simulator and "
-            "the monitoring flow:<br><code>python -m hotel_mlops.monitoring.simulate --month "
+            "the monitoring flow:<br><code>python -m src.monitoring.simulate --month "
             "2017-05 --scenario crisis</code><br><code>python pipelines/monitoring_flow.py"
             "</code></div></div>",
             unsafe_allow_html=True,

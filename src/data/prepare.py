@@ -16,8 +16,8 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from hotel_mlops.config import LEAKY_COLUMNS, MONTHS, TARGET, load_params, path
-from hotel_mlops.data.schema import validate_prepared, validate_raw
+from src.config import LEAKY_COLUMNS, MONTHS, TARGET, load_params, path
+from src.data.schema import validate_prepared, validate_raw
 
 log = logging.getLogger(__name__)
 

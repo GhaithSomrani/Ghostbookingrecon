@@ -8,8 +8,8 @@ import shutil
 import pytest
 from fastapi.testclient import TestClient
 
-from hotel_mlops.api import main as api
-from hotel_mlops.api.schemas import Booking
+from src.api import main as api
+from src.api.schemas import Booking
 
 EXAMPLE = Booking.model_config["json_schema_extra"]["example"]
 

@@ -19,14 +19,14 @@ from typing import Any
 import pandas as pd
 import requests
 from prefect import flow, get_run_logger, task
-from prefect.cache_policies import NO_CACHE
 from prefect.artifacts import create_markdown_artifact
+from prefect.cache_policies import NO_CACHE
 from sklearn.model_selection import train_test_split
 
-from hotel_mlops.config import TARGET, load_params, path
-from hotel_mlops.data.schema import validate_prepared
-from hotel_mlops.models import registry
-from hotel_mlops.models.train import (
+from src.config import TARGET, load_params, path
+from src.data.schema import validate_prepared
+from src.models import registry
+from src.models.train import (
     CandidateResult,
     save_local,
     select_best,

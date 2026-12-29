@@ -17,9 +17,9 @@ import pandas as pd
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
-from hotel_mlops.config import TARGET
-from hotel_mlops.features import to_model_input
-from hotel_mlops.models.metrics import classification_metrics
+from src.config import TARGET
+from src.features.engineering import to_model_input
+from src.models.metrics import classification_metrics
 
 log = logging.getLogger(__name__)
 

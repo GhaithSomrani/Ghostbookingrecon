@@ -14,8 +14,8 @@ import pandas as pd
 import pytest
 import yaml
 
-from hotel_mlops import config
-from hotel_mlops.config import MONTHS
+from src import config
+from src.config import MONTHS
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -107,11 +107,12 @@ def raw_df() -> pd.DataFrame:
 
 
 def _build_project(root: Path, raw: pd.DataFrame, mp: pytest.MonkeyPatch) -> Path:
-    from hotel_mlops.data import prepare
+    from src.data import prepare
 
     (root / "data" / "raw").mkdir(parents=True, exist_ok=True)
     raw.to_csv(root / "data" / "raw" / "hotels.csv", index=False)
-    (root / "params.yaml").write_text(yaml.safe_dump(TEST_PARAMS))
+    (root / "configs").mkdir()
+    (root / "configs" / "config.yaml").write_text(yaml.safe_dump(TEST_PARAMS))
     _activate(root, mp)
     prepare.run(
         root / "data" / "raw" / "hotels.csv", root / "data" / "processed", TEST_PARAMS["data"]
@@ -127,14 +128,14 @@ def _activate(root: Path, mp: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw_df: pd.DataFrame) -> Path:
-    """An isolated project root with params.yaml, raw CSV and prepared parquet files."""
+    """An isolated project root with configs/config.yaml, raw CSV and prepared parquet files."""
     return _build_project(tmp_path, raw_df, monkeypatch)
 
 
 @pytest.fixture(scope="session")
 def trained_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Run the DVC train stage once per session (MLflow + registry + models/)."""
-    from hotel_mlops.models import train
+    from src.models import train
 
     root = tmp_path_factory.mktemp("trained")
     with pytest.MonkeyPatch.context() as mp:

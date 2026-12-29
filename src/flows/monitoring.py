@@ -19,11 +19,11 @@ from typing import Any
 
 import pandas as pd
 from prefect import flow, get_run_logger, task
-from prefect.cache_policies import NO_CACHE
 from prefect.artifacts import create_markdown_artifact
+from prefect.cache_policies import NO_CACHE
 
-from hotel_mlops.config import load_params, path
-from hotel_mlops.monitoring.check import run_check
+from src.config import load_params, path
+from src.monitoring.check import run_check
 
 RETRAIN_DEPLOYMENT = "train-pipeline/hotel-retrain"
 
@@ -117,7 +117,7 @@ def monitoring_flow(
         if trigger_mode == "deployment":
             summary["retraining"] = {"flow_run_id": trigger_retraining_deployment(reason)}
         else:
-            from hotel_mlops.flows.training import training_flow
+            from src.flows.training import training_flow
 
             summary["retraining"] = training_flow(reason=reason)
     else:

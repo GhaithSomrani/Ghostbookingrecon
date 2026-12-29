@@ -20,19 +20,19 @@
       "false_positive_rate": 0.0504
     },
     "xgboost": {
-      "f1": 0.8383,
-      "precision": 0.8791,
+      "f1": 0.8387,
+      "precision": 0.8798,
       "recall": 0.8012,
-      "accuracy": 0.8881,
-      "roc_auc": 0.9522,
-      "pr_auc": 0.9334,
-      "false_positive_rate": 0.0625
+      "accuracy": 0.8883,
+      "roc_auc": 0.952,
+      "pr_auc": 0.9331,
+      "false_positive_rate": 0.0621
     }
   },
-  "candidate_version": "1",
-  "candidate_score": 0.8383,
-  "champion_version": null,
-  "champion_score": null,
+  "candidate_version": "5",
+  "candidate_score": 0.8387,
+  "champion_version": "4",
+  "champion_score": 0.8387,
   "metric": "f1",
   "promoted": true,
   "alias": "champion"

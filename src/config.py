@@ -105,8 +105,8 @@ def path(*parts: str) -> Path:
 
 
 def load_params(params_path: str | Path | None = None) -> dict[str, Any]:
-    """Load ``params.yaml`` (the single source of truth shared with DVC)."""
-    p = Path(params_path) if params_path else path("params.yaml")
+    """Load ``configs/config.yaml`` (the single source of truth shared with DVC)."""
+    p = Path(params_path) if params_path else path("configs", "config.yaml")
     with open(p, encoding="utf-8") as fh:
         return yaml.safe_load(fh)
 

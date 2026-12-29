@@ -9,12 +9,12 @@ import pandas as pd
 import pytest
 from prometheus_client import CollectorRegistry, generate_latest
 
-from hotel_mlops.config import DRIFT_CATEGORICAL, DRIFT_NUMERIC
-from hotel_mlops.data.prepare import clean
-from hotel_mlops.monitoring import drift
-from hotel_mlops.monitoring.check import run_check
-from hotel_mlops.monitoring.exporter import DriftCollector, write_textfile
-from hotel_mlops.monitoring.report import render_html, write_report
+from src.config import DRIFT_CATEGORICAL, DRIFT_NUMERIC
+from src.data.prepare import clean
+from src.monitoring import drift
+from src.monitoring.check import run_check
+from src.monitoring.exporter import DriftCollector, write_textfile
+from src.monitoring.report import render_html, write_report
 
 CFG = {
     "ks_alpha": 0.05,

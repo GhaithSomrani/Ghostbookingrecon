@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from hotel_mlops.monitoring import simulate
+from src.monitoring import simulate
 
 
 @pytest.fixture

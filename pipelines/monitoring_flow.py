@@ -1,8 +1,8 @@
-"""Prefect entrypoint for the drift monitoring flow (logic in hotel_mlops.flows)."""
+"""Prefect entrypoint for the drift monitoring flow (logic in src.flows)."""
 
 import sys
 
-from hotel_mlops.flows.monitoring import monitoring_flow
+from src.flows.monitoring import monitoring_flow
 
 __all__ = ["monitoring_flow"]
 

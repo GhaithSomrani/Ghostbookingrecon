@@ -2,7 +2,7 @@
 
     python scripts/cml_report.py --images-url <base URL of the published PNGs> > report.md
 
-Sections: metrics vs main (``dvc metrics diff``), candidate comparison, the
+Sections: metrics vs master (``dvc metrics diff``), candidate comparison, the
 champion's curves, out-of-time decay by month and the 2017 drift baseline.
 """
 
@@ -87,7 +87,7 @@ def drift_block() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images-url", default="reports/figures", help="base URL of the PNGs")
-    parser.add_argument("--base", default="origin/main", help="git ref to diff metrics against")
+    parser.add_argument("--base", default="origin/master", help="git ref to diff metrics against")
     args = parser.parse_args()
     img = args.images_url.rstrip("/")
     raw = "?raw=true" if img.startswith("http") else ""

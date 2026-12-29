@@ -12,10 +12,10 @@ from typing import Any
 
 import pandas as pd
 
-from hotel_mlops.config import DRIFT_CATEGORICAL, DRIFT_NUMERIC, load_params, path
-from hotel_mlops.monitoring.drift import DriftReport, detect_drift, select_reference
-from hotel_mlops.monitoring.exporter import write_textfile
-from hotel_mlops.monitoring.report import write_report
+from src.config import DRIFT_CATEGORICAL, DRIFT_NUMERIC, load_params, path
+from src.monitoring.drift import DriftReport, detect_drift, select_reference
+from src.monitoring.exporter import write_textfile
+from src.monitoring.report import write_report
 
 log = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ def run_check(
 
 
 def main() -> None:
-    """CLI: ``python -m hotel_mlops.monitoring.check --batch data/incoming/x.parquet``."""
+    """CLI: ``python -m src.monitoring.check --batch data/incoming/x.parquet``."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batch", default=None, help="parquet file (default: production period)")
     parser.add_argument("--out", default="reports/drift")

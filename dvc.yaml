@@ -1,25 +1,27 @@
 stages:
   ingest:
-    cmd: python -m hotel_mlops.data.ingest
+    cmd: python -m src.data.ingest
     deps:
-      - src/hotel_mlops/data/ingest.py
+      - src/data/ingest.py
     params:
-      - data.url
-      - data.sha256
+      - configs/config.yaml:
+          - data.url
+          - data.sha256
     outs:
       - data/raw/hotels.csv
 
   prepare:
-    cmd: python -m hotel_mlops.data.prepare
+    cmd: python -m src.data.prepare
     deps:
       - data/raw/hotels.csv
-      - src/hotel_mlops/data/prepare.py
-      - src/hotel_mlops/data/schema.py
-      - src/hotel_mlops/config.py
+      - src/data/prepare.py
+      - src/data/schema.py
+      - src/config.py
     params:
-      - data.reference_end
-      - data.test_size
-      - data.random_state
+      - configs/config.yaml:
+          - data.reference_end
+          - data.test_size
+          - data.random_state
     outs:
       - data/processed/train.parquet
       - data/processed/test.parquet
@@ -29,18 +31,20 @@ stages:
           cache: false
 
   train:
-    cmd: python -m hotel_mlops.models.train
+    cmd: python -m src.models.train
     deps:
       - data/processed/train.parquet
       - data/processed/test.parquet
-      - src/hotel_mlops/features.py
-      - src/hotel_mlops/models/train.py
-      - src/hotel_mlops/models/registry.py
-      - src/hotel_mlops/models/metrics.py
-      - src/hotel_mlops/style.py
+      - src/features/engineering.py
+      - src/features/pipeline.py
+      - src/models/train.py
+      - src/models/registry.py
+      - src/models/metrics.py
+      - src/style.py
     params:
-      - train
-      - mlflow.model_name
+      - configs/config.yaml:
+          - train
+          - mlflow.model_name
     outs:
       - models/model.joblib
       - models/model_meta.json:
@@ -55,15 +59,16 @@ stages:
           cache: false
 
   evaluate:
-    cmd: python -m hotel_mlops.models.evaluate
+    cmd: python -m src.models.evaluate
     deps:
       - models/model.joblib
       - data/processed/test.parquet
       - data/processed/production.parquet
-      - src/hotel_mlops/models/evaluate.py
-      - src/hotel_mlops/style.py
+      - src/models/evaluate.py
+      - src/style.py
     params:
-      - train.decision_threshold
+      - configs/config.yaml:
+          - train.decision_threshold
     metrics:
       - reports/metrics.json:
           cache: false
@@ -79,15 +84,16 @@ stages:
 
   drift_baseline:
     # Whole 2017 period vs the reference, seasonally matched
-    cmd: python -m hotel_mlops.monitoring.check --out reports/drift_baseline --label "2017 vs 2015-2016"
+    cmd: python -m src.monitoring.check --out reports/drift_baseline --label "2017 vs 2015-2016"
     deps:
       - data/processed/train.parquet
       - data/processed/production.parquet
-      - src/hotel_mlops/monitoring/drift.py
-      - src/hotel_mlops/monitoring/check.py
-      - src/hotel_mlops/monitoring/report.py
+      - src/monitoring/drift.py
+      - src/monitoring/check.py
+      - src/monitoring/report.py
     params:
-      - drift
+      - configs/config.yaml:
+          - drift
     outs:
       - reports/drift_baseline:
           cache: false

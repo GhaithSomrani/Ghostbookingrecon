@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from hotel_mlops.config import CATEGORICAL_INPUTS, ID_INPUTS, NUMERIC_INPUTS, TARGET
+from src.config import CATEGORICAL_INPUTS, ID_INPUTS, NUMERIC_INPUTS, TARGET
 
 RAW_REQUIRED: list[str] = (
     NUMERIC_INPUTS

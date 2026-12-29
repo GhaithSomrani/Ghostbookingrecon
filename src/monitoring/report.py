@@ -12,8 +12,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from hotel_mlops import style
-from hotel_mlops.monitoring.drift import DriftReport, FeatureDrift
+from src import style
+from src.monitoring.drift import DriftReport, FeatureDrift
 
 PSI_SCALE_MAX = 0.5  # PSI bars are drawn on a 0..0.5 scale, capped
 

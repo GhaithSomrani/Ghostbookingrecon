@@ -1,6 +1,6 @@
 # Hotel cancellation MLOps platform
 
-[![CI](https://github.com/OWNER/hotel-cancel-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/hotel-cancel-mlops/actions/workflows/ci.yml)
+[![CI](https://github.com/GhaithSomrani/Ghostbookingrecon/actions/workflows/ci.yml/badge.svg)](https://github.com/GhaithSomrani/Ghostbookingrecon/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-1f6b66)
 ![Coverage 94%](https://img.shields.io/badge/coverage-94%25-1f6b66)
 
@@ -52,11 +52,24 @@ flowchart LR
 ## Reproduce in three commands
 
 ```bash
-git clone https://github.com/OWNER/hotel-cancel-mlops.git && cd hotel-cancel-mlops
-pip install -r requirements-dev.txt && pip install -e . --no-deps   # Python 3.12, ideally in a venv
+git clone https://github.com/GhaithSomrani/Ghostbookingrecon.git && cd Ghostbookingrecon
+poetry install           # Python 3.12+, exact versions from poetry.lock, into a Poetry venv
+eval $(poetry env activate)   # PowerShell: Invoke-Expression (poetry env activate)
 dvc pull || dvc repro    # pull cached data/models from the remote, or rebuild them (~2 min)
 pytest                   # 74 tests, 94% coverage
 ```
+
+Dependencies live in `pyproject.toml` as Poetry groups, pinned by `poetry.lock`:
+
+| Group | Contents | Installed by |
+|---|---|---|
+| main | numpy, pandas, scikit-learn, FastAPI, skops... (what serving needs) | everything |
+| `train` | xgboost, mlflow, DVC, Prefect, Streamlit, matplotlib... | `poetry install` |
+| `dev` | pytest, flake8, black, httpx | `poetry install` (skip with `--without dev`) |
+| `serve` (optional) | `xgboost-cpu`, `mlflow-skinny` | the Dockerfile only |
+
+Add a package with `poetry add <pkg>` (or `poetry add --group train <pkg>`), then commit
+`pyproject.toml` and `poetry.lock` together.
 
 `dvc repro` downloads the dataset itself and verifies its checksum, so it works on any machine and
 in CI. `dvc pull` needs access to the DVC remote: the repo ships with a local remote
@@ -75,7 +88,7 @@ dvc push
 
 | What | Command | Where |
 |---|---|---|
-| API | `make serve` or `uvicorn hotel_mlops.api.main:app --port 8000` | http://127.0.0.1:8000/docs |
+| API | `make serve` or `uvicorn src.api.main:app --port 8000` | http://127.0.0.1:8000/docs |
 | MLflow UI (local store) | `mlflow ui --backend-store-uri sqlite:///mlflow.db` | http://127.0.0.1:5000 |
 | Full stack in Docker | `docker compose up -d --build` | MLflow :5000 · API :8000 · Prometheus :9090 · Grafana :3000 |
 | Prefect | `prefect server start`, then `make prefect-deploy` and `make worker` | http://127.0.0.1:4200 |
@@ -110,9 +123,9 @@ Without it, everything uses a local `mlflow.db`.
 ## Project layout
 
 ```
-src/hotel_mlops/
+src/
   config.py            feature lists, leakage list, params loader
-  features.py          sklearn pipeline shared by training and serving
+  features/            engineering (booking fields -> features), pipeline (sklearn, shared by training and serving)
   data/                ingest (download + checksum), schema validation, prepare (clean + time split)
   models/              train (MLflow logging), evaluate, registry (aliases, gated promotion), metrics
   api/                 FastAPI app, Pydantic schemas, thread-safe model store (champion + shadow)
@@ -123,7 +136,7 @@ tests/                 74 tests on synthetic data (no network, no real data need
 app/                   Streamlit demo
 monitoring/            Prometheus config, alert rules, Grafana provisioning + dashboard
 scripts/cml_report.py  Markdown report posted by CML on each Pull Request
-dvc.yaml  params.yaml  prefect.yaml  Dockerfile  docker-compose.yml  .github/workflows/ci.yml
+pyproject.toml  poetry.lock  dvc.yaml  configs/config.yaml  prefect.yaml  Dockerfile  docker-compose.yml  .github/workflows/ci.yml
 ```
 
 ## Design decisions worth defending
@@ -150,7 +163,8 @@ dvc.yaml  params.yaml  prefect.yaml  Dockerfile  docker-compose.yml  .github/wor
 - **Safe model files.** MLflow stores models with skops, which only loads allow-listed types (no
   arbitrary pickle code). The allow-list is computed from the fitted pipeline.
 - **Small, safe container.** Multi-stage build, slim serve-only dependencies (`mlflow-skinny`,
-  `xgboost-cpu`), non-root user, `HEALTHCHECK`. CI checks the container does not run as root.
+  `xgboost-cpu`, exported from the lock file's `main` + `serve` groups with hashes; Poetry itself
+  stays in the build stage), non-root user, `HEALTHCHECK`. CI checks the container does not run as root.
 
 ## How this maps to the grading grid
 

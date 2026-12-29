@@ -6,7 +6,7 @@
 - **Membres (binôme) :**
   1. [Nom Prénom] — Data / ML Lead (DVC, features, MLflow, moteur de dérive KS / χ² / PSI)
   2. [Nom Prénom] — Serving / Ops Lead (FastAPI, Docker, GitHub Actions + CML, Prefect, simulateur)
-- **Dépôt GitHub :** https://github.com/[organisation]/hotel-cancel-mlops
+- **Dépôt GitHub :** https://github.com/GhaithSomrani/Ghostbookingrecon
 
 ## 2. Problématique Métier & Cas d'Usage
 

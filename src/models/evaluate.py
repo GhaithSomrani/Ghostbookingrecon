@@ -20,10 +20,10 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from hotel_mlops import style
-from hotel_mlops.config import TARGET, load_params, path
-from hotel_mlops.features import to_model_input
-from hotel_mlops.models.metrics import classification_metrics, plot_confusion_matrix
+from src import style
+from src.config import TARGET, load_params, path
+from src.features.engineering import to_model_input
+from src.models.metrics import classification_metrics, plot_confusion_matrix
 
 log = logging.getLogger(__name__)
 
