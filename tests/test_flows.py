@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from pathlib import Path
+
 import pandas as pd
 import pytest
 from prefect.testing.utilities import prefect_test_harness
@@ -11,18 +14,21 @@ from src.monitoring import simulate
 
 
 @pytest.fixture(scope="module", autouse=True)
-def prefect_api():
+def prefect_api() -> Iterator[None]:
+    """Run this module's flows against a temporary Prefect server."""
     with prefect_test_harness(server_startup_timeout=120):
         yield
 
 
-def _batch(project, scenario: str) -> str:
+def _batch(project: Path, scenario: str) -> str:
+    """Save a simulated 2017 batch to data/incoming and return its path."""
     prod = pd.read_parquet(project / "data" / "processed" / "production.parquet")
     batch = simulate.make_batch(prod, None, scenario)
     return str(simulate.save_batch(batch, project / "data" / "incoming", None, scenario))
 
 
-def test_training_flow_without_incoming_data(trained_project):
+def test_training_flow_without_incoming_data(trained_project: Path) -> None:
+    """The training flow registers a new version from reference data alone."""
     from src.flows.training import training_flow
 
     decision = training_flow(reason="test", include_incoming=False, candidates=["logreg"])
@@ -30,7 +36,8 @@ def test_training_flow_without_incoming_data(trained_project):
     assert decision["metric"] == "f1"
 
 
-def test_monitoring_calm_batch_does_not_retrain(trained_project):
+def test_monitoring_calm_batch_does_not_retrain(trained_project: Path) -> None:
+    """A batch without injected drift writes a report and does not retrain."""
     from src.flows.monitoring import monitoring_flow
 
     path = _batch(trained_project, "none")
@@ -39,7 +46,10 @@ def test_monitoring_calm_batch_does_not_retrain(trained_project):
     assert (trained_project / "reports" / "drift" / "drift_report.html").exists()
 
 
-def test_monitoring_drift_triggers_retraining(trained_project, monkeypatch):
+def test_monitoring_drift_triggers_retraining(
+    trained_project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A crisis batch triggers retraining, even if the API cannot be reloaded."""
     from src.flows import training
     from src.flows.monitoring import monitoring_flow
 
@@ -57,7 +67,8 @@ def test_monitoring_drift_triggers_retraining(trained_project, monkeypatch):
     assert decision["alias"] in {"champion", "challenger"}
 
 
-def test_monitoring_without_batches_fails(trained_project):
+def test_monitoring_without_batches_fails(trained_project: Path) -> None:
+    """Monitoring fails clearly when there is no batch to check."""
     from src.flows.monitoring import monitoring_flow
 
     with pytest.raises(FileNotFoundError):

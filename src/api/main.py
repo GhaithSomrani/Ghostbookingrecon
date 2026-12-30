@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -69,6 +70,10 @@ store = ModelStore()
 
 
 def _risk(p: float, threshold: float) -> tuple[str, str]:
+    """Map a probability to (risk level, recommended action).
+
+    High risk starts at ``threshold``, medium risk at 60% of it.
+    """
     if p >= threshold:
         return "high", "Ask for a deposit or confirm by phone; room can be overbooked"
     if p >= threshold * 0.6:
@@ -77,6 +82,7 @@ def _risk(p: float, threshold: float) -> tuple[str, str]:
 
 
 def _publish_model_info() -> None:
+    """Point the ``hotel_model_info`` gauge at the current champion."""
     MODEL_INFO.clear()
     champion, _ = store.snapshot()
     if champion is not None:
@@ -84,6 +90,13 @@ def _publish_model_info() -> None:
 
 
 def _score(bookings: list[Booking]) -> tuple[list[Prediction], LoadedModel]:
+    """Score bookings with the champion, and with the shadow model when there is one.
+
+    Returns the predictions and the model that made them.
+
+    Raises:
+        HTTPException: 503 if no model is loaded.
+    """
     champion, shadow = store.snapshot()
     if champion is None:
         raise HTTPException(status_code=503, detail="No model loaded")
@@ -118,7 +131,8 @@ def _score(bookings: list[Booking]) -> tuple[list[Prediction], LoadedModel]:
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Load the models before the API starts taking requests."""
     store.load()
     _publish_model_info()
     yield
@@ -134,6 +148,7 @@ app = FastAPI(
 
 @app.get("/health", response_model=Health)
 def health() -> Health:
+    """Report whether a model is loaded, and which one is serving."""
     champion, shadow = store.snapshot()
     return Health(
         status="ok" if champion else "degraded",
@@ -147,6 +162,7 @@ def health() -> Health:
 
 @app.post("/predict", response_model=Prediction)
 def predict(booking: Booking) -> Prediction:
+    """Score one booking."""
     start = time.perf_counter()
     preds, _ = _score([booking])
     LATENCY.labels("predict").observe(time.perf_counter() - start)
@@ -155,6 +171,7 @@ def predict(booking: Booking) -> Prediction:
 
 @app.post("/predict/batch", response_model=BatchResponse)
 def predict_batch(request: BatchRequest) -> BatchResponse:
+    """Score up to 1,000 bookings in one request."""
     start = time.perf_counter()
     preds, champion = _score(request.bookings)
     LATENCY.labels("predict_batch").observe(time.perf_counter() - start)
@@ -163,6 +180,7 @@ def predict_batch(request: BatchRequest) -> BatchResponse:
 
 @app.post("/reload", response_model=Health)
 def reload() -> Health:
+    """Reload the models without a restart and return the new health status."""
     store.load()
     _publish_model_info()
     RELOADS.inc()
@@ -171,4 +189,5 @@ def reload() -> Health:
 
 @app.get("/metrics")
 def metrics() -> Response:
+    """Expose all metrics in the Prometheus text format."""
     return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)

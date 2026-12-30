@@ -73,7 +73,12 @@ def validate(df: pd.DataFrame, name: str) -> int:
 
 @task(retries=1, retry_delay_seconds=10, cache_policy=NO_CACHE)
 def train_one(
-    name: str, train_params: dict[str, Any], train_df, test_df, random_state: int, reason: str
+    name: str,
+    train_params: dict[str, Any],
+    train_df: pd.DataFrame,
+    test_df: pd.DataFrame,
+    random_state: int,
+    reason: str,
 ) -> CandidateResult:
     """Fit and log one candidate to MLflow."""
     return train_candidate(
@@ -124,7 +129,9 @@ def register_and_promote(
 
 
 @task(cache_policy=NO_CACHE)
-def save_local_model(best: CandidateResult, decision: dict[str, Any], params: dict[str, Any]):
+def save_local_model(
+    best: CandidateResult, decision: dict[str, Any], params: dict[str, Any]
+) -> str | None:
     """Refresh models/model.joblib when the new model became champion."""
     if not decision["promoted"]:
         return None

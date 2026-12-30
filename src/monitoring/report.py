@@ -19,12 +19,14 @@ PSI_SCALE_MAX = 0.5  # PSI bars are drawn on a 0..0.5 scale, capped
 
 
 def _fmt_p(p: float) -> str:
+    """Format a p-value, showing tiny ones as ``< 0.0001``."""
     if p < 1e-4:
         return "< 0.0001"
     return f"{p:.4f}"
 
 
 def _fmt_stat(f: FeatureDrift) -> str:
+    """Format the test statistic: 3 decimals for KS, 1 for chi-squared."""
     return f"{f.statistic:.3f}" if f.kind == "numeric" else f"{f.statistic:,.1f}"
 
 
@@ -38,6 +40,7 @@ def _status(f: FeatureDrift) -> tuple[str, str]:
 
 
 def _psi_cell(f: FeatureDrift, warning: float, critical: float) -> str:
+    """HTML bar for a PSI value, with ticks at the warning and critical thresholds."""
     width = min(f.psi, PSI_SCALE_MAX) / PSI_SCALE_MAX * 100
     cls, _ = _status(f)
     ticks = "".join(
@@ -52,6 +55,7 @@ def _psi_cell(f: FeatureDrift, warning: float, critical: float) -> str:
 
 
 def _distribution(f: FeatureDrift) -> str:
+    """HTML bars comparing the reference and batch shares of one feature."""
     d = f.distribution
     peak = max(max(d.reference, default=0), max(d.current, default=0), 1e-9)
     rows = []
@@ -75,6 +79,7 @@ def _distribution(f: FeatureDrift) -> str:
 
 
 def _history_chart(history: list[dict[str, Any]], threshold: float) -> str:
+    """SVG bar chart of the last 12 runs (empty string with fewer than 2 runs)."""
     if len(history) < 2:
         return ""
     runs = history[-12:]
@@ -86,6 +91,7 @@ def _history_chart(history: list[dict[str, Any]], threshold: float) -> str:
     bar_w = min(56.0, slot * 0.5)
 
     def y(v: float) -> float:
+        """Vertical SVG position of a share."""
         return pad_t + plot_h * (1 - min(v, top) / top)
 
     bars = []

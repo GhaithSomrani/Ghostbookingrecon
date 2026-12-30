@@ -38,6 +38,7 @@ def metrics_diff(base: str) -> str:
 
 
 def candidates_table() -> str:
+    """Markdown table of the candidate models, followed by the promotion decision."""
     data = json.loads((REPORTS / "model_comparison.json").read_text())
     rows = ["| Model | F1 | Precision | Recall | ROC-AUC | PR-AUC |", "|---|---|---|---|---|---|"]
     for name, m in data["candidates"].items():
@@ -58,6 +59,7 @@ def candidates_table() -> str:
 
 
 def evaluation_block() -> str:
+    """Markdown table of in-time and out-of-time scores, plus the latency line."""
     m = json.loads((REPORTS / "metrics.json").read_text())
     t, o, lat = m["test"], m["out_of_time"], m["latency_ms"]
     return (
@@ -71,6 +73,7 @@ def evaluation_block() -> str:
 
 
 def drift_block() -> str:
+    """One-sentence summary of the drift baseline and its highest PSI values."""
     path = REPORTS / "drift_baseline" / "latest.json"
     if not path.exists():
         return "_No drift baseline._"
@@ -85,6 +88,7 @@ def drift_block() -> str:
 
 
 def main() -> None:
+    """CLI entry point: print the full Markdown report to stdout."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images-url", default="reports/figures", help="base URL of the PNGs")
     parser.add_argument("--base", default="origin/master", help="git ref to diff metrics against")

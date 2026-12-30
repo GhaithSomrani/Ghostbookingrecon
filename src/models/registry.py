@@ -16,6 +16,7 @@ import mlflow
 import pandas as pd
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
+from sklearn.pipeline import Pipeline
 
 from src.config import TARGET
 from src.features.engineering import to_model_input
@@ -45,7 +46,7 @@ def alias_version(name: str, alias: str) -> str | None:
         return None
 
 
-def load_by_alias(name: str, alias: str):
+def load_by_alias(name: str, alias: str) -> Pipeline | None:
     """Load the sklearn pipeline behind ``models:/name@alias`` (None if absent)."""
     if alias_version(name, alias) is None:
         return None
@@ -55,7 +56,7 @@ def load_by_alias(name: str, alias: str):
 def promote_if_better(
     name: str,
     candidate_version: str,
-    candidate_model,
+    candidate_model: Pipeline,
     holdout: pd.DataFrame,
     threshold: float = 0.5,
     metric: str = "f1",

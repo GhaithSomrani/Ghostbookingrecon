@@ -103,10 +103,12 @@ TEST_PARAMS = {
 
 @pytest.fixture
 def raw_df() -> pd.DataFrame:
+    """Synthetic raw bookings, before cleaning."""
     return make_raw()
 
 
 def _build_project(root: Path, raw: pd.DataFrame, mp: pytest.MonkeyPatch) -> Path:
+    """Create a project folder with its config, raw CSV and prepared parquet files."""
     from src.data import prepare
 
     (root / "data" / "raw").mkdir(parents=True, exist_ok=True)
@@ -121,6 +123,7 @@ def _build_project(root: Path, raw: pd.DataFrame, mp: pytest.MonkeyPatch) -> Pat
 
 
 def _activate(root: Path, mp: pytest.MonkeyPatch) -> None:
+    """Point the config, MLflow and the working directory at ``root``."""
     mp.setattr(config, "ROOT", root)
     mp.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{root / 'mlflow.db'}")
     mp.chdir(root)
@@ -145,7 +148,9 @@ def trained_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture
-def trained_project(trained_template: Path, tmp_path: Path, monkeypatch) -> Path:
+def trained_project(
+    trained_template: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
     """A private copy of the trained project: tests can change it freely."""
     root = tmp_path / "trained"
     shutil.copytree(trained_template, root)
@@ -155,4 +160,5 @@ def trained_project(trained_template: Path, tmp_path: Path, monkeypatch) -> Path
 
 @pytest.fixture(scope="session")
 def repo_root() -> Path:
+    """Root folder of the real repository."""
     return REPO

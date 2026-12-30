@@ -39,7 +39,9 @@ def classification_metrics(
     }
 
 
-def plot_confusion_matrix(y_true, proba, threshold: float, out: Path, title: str) -> Path:
+def plot_confusion_matrix(
+    y_true: np.ndarray | pd.Series, proba: np.ndarray, threshold: float, out: Path, title: str
+) -> Path:
     """Save a confusion matrix with counts and row percentages."""
     style.apply_matplotlib_style()
     import matplotlib.pyplot as plt

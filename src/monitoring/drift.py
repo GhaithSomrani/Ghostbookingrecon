@@ -97,6 +97,7 @@ def psi_from_shares(expected: np.ndarray, actual: np.ndarray, eps: float = EPS) 
 
 
 def _shares(values: pd.Series, categories: list) -> np.ndarray:
+    """Share of ``values`` in each category, in the given order."""
     counts = values.value_counts()
     total = max(len(values), 1)
     return np.array([counts.get(c, 0) / total for c in categories], dtype=float)
@@ -140,6 +141,7 @@ def numeric_distribution(ref: pd.Series, cur: pd.Series, bins: int = 10) -> Dist
         last = values[-1]
 
         def bucket(s: pd.Series) -> pd.Series:
+            """Cap values at the last bin and mark unseen ones as -1."""
             capped = s.where(s < last, last)
             return capped.where(capped.isin(values), -1.0)  # -1 = value unseen in reference
 
@@ -193,6 +195,7 @@ def chi2_test(ref: pd.Series, cur: pd.Series) -> tuple[float, float]:
 
 
 def _severity(psi: float, warning: float, critical: float) -> str:
+    """Turn a PSI value into ``stable``, ``warning`` or ``critical``."""
     if psi >= critical:
         return "critical"
     if psi >= warning:
@@ -201,6 +204,7 @@ def _severity(psi: float, warning: float, critical: float) -> str:
 
 
 def _summary(series: pd.Series, kind: str) -> str:
+    """Short text for the report: mean and median, or the most common category."""
     if kind == "numeric":
         s = series.astype(float)
         return f"mean {s.mean():.1f} · median {s.median():.0f}"

@@ -39,6 +39,7 @@ class LoadedModel:
 
 
 def _local(model_path: Path, meta_path: Path, label: str = "local") -> LoadedModel:
+    """Load a joblib model, with its JSON metadata if the file exists."""
     meta: dict[str, Any] = {}
     if meta_path.exists():
         meta = json.loads(meta_path.read_text())
@@ -52,6 +53,7 @@ def _local(model_path: Path, meta_path: Path, label: str = "local") -> LoadedMod
 
 
 def _from_registry(name: str, alias: str) -> LoadedModel | None:
+    """Load the model behind an MLflow registry alias (None if the alias is absent)."""
     import mlflow
     from mlflow import MlflowClient
     from mlflow.exceptions import MlflowException
@@ -76,6 +78,7 @@ class ModelStore:
     """Thread-safe container for the champion and shadow models."""
 
     def __init__(self) -> None:
+        """Start empty: ``load`` must be called before serving."""
         self._lock = threading.Lock()
         self.champion: LoadedModel | None = None
         self.shadow: LoadedModel | None = None

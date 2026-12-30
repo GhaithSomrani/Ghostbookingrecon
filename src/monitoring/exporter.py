@@ -10,6 +10,7 @@ Two ways out:
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from prometheus_client.registry import Collector
 
 
 def _metric_families(report: dict[str, Any]) -> list[GaugeMetricFamily]:
+    """Convert a drift report into Prometheus gauges."""
     share = GaugeMetricFamily("hotel_drift_share", "Share of monitored features flagged as drifted")
     share.add_metric([], float(report["share_drifted"]))
     detected = GaugeMetricFamily(
@@ -44,10 +46,12 @@ def _metric_families(report: dict[str, Any]) -> list[GaugeMetricFamily]:
 class DriftCollector(Collector):
     """Reads the latest drift JSON at scrape time (no restart needed)."""
 
-    def __init__(self, latest_json: Path):
+    def __init__(self, latest_json: Path) -> None:
+        """Remember where the latest drift JSON is written; it may not exist yet."""
         self.latest_json = Path(latest_json)
 
-    def collect(self):
+    def collect(self) -> Iterator[GaugeMetricFamily]:
+        """Yield the drift gauges, or nothing if the report is missing or unreadable."""
         if not self.latest_json.exists():
             return
         try:

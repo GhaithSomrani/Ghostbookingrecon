@@ -52,6 +52,7 @@ st.markdown(
 
 @st.cache_data(ttl=10)
 def api_health() -> dict | None:
+    """Return the API's /health payload, or None when it is unreachable (cached 10 s)."""
     try:
         return requests.get(f"{API_URL}/health", timeout=3).json()
     except requests.RequestException:

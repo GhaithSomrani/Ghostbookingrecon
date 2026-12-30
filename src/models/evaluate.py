@@ -19,6 +19,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.pipeline import Pipeline
 
 from src import style
 from src.config import TARGET, load_params, path
@@ -28,7 +29,7 @@ from src.models.metrics import classification_metrics, plot_confusion_matrix
 log = logging.getLogger(__name__)
 
 
-def latency_ms(model, sample: pd.DataFrame, repeats: int = 200) -> dict[str, float]:
+def latency_ms(model: Pipeline, sample: pd.DataFrame, repeats: int = 200) -> dict[str, float]:
     """Median and p95 latency for one-row predictions, in milliseconds."""
     row = sample.head(1)
     model.predict_proba(row)  # warm-up
@@ -40,7 +41,7 @@ def latency_ms(model, sample: pd.DataFrame, repeats: int = 200) -> dict[str, flo
     return {"p50": float(np.percentile(timings, 50)), "p95": float(np.percentile(timings, 95))}
 
 
-def monthly_scores(model, df: pd.DataFrame, threshold: float) -> pd.DataFrame:
+def monthly_scores(model: Pipeline, df: pd.DataFrame, threshold: float) -> pd.DataFrame:
     """F1 and ROC-AUC per arrival month."""
     rows = []
     for month, group in df.groupby(df["arrival_date"].dt.to_period("M")):

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from sklearn.base import ClassifierMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -43,7 +44,7 @@ def build_preprocessor() -> ColumnTransformer:
     )
 
 
-def build_estimator(name: str, params: dict[str, Any], random_state: int = 42):
+def build_estimator(name: str, params: dict[str, Any], random_state: int = 42) -> ClassifierMixin:
     """Instantiate one of the candidate classifiers."""
     params = dict(params or {})
     if name == "logreg":
